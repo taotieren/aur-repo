@@ -3,7 +3,7 @@
 pkgname=visionmpv-bin
 _tagname=1.38.6
 pkgver=${_tagname//-/+}
-pkgrel=2
+pkgrel=3
 pkgdesc="VisionMPV Cinema Media Player (uses system mpv)"
 arch=('x86_64')
 url="https://github.com/sunweike/VisionMPV"
