@@ -2,7 +2,7 @@
 
 pkgname=stdexec-git
 pkgver=v0.11.0.r266.gb5b05c1
-pkgrel=1
+pkgrel=2
 pkgdesc="Senders - A Standard Model for Asynchronous Execution in C++"
 url="https://github.com/NVIDIA/stdexec"
 arch=(any)
