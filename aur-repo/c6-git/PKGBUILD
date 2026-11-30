@@ -1,8 +1,8 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=c6-git
-pkgver=0.6.5+r39+g08552fc
-pkgrel=2
+pkgver=0.6.5+r70+ge3383c0
+pkgrel=1
 pkgdesc="Self-hosting C compiler (c6c) with defer, modules, generics, async/await and managed refs; .c6 enables extensions"
 arch=($CARCH)
 url="https://github.com/c6lang/c6"
