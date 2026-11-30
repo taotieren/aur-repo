@@ -1,4 +1,5 @@
-# Maintainer: Michael Czigler <info at mcpcpc dot com>
+# Maintainer: taotieren <admin@taotieren.com>
+# Contributor: Michael Czigler <info at mcpcpc dot com>
 
 pkgname=xwm
 pkgver=0.1.8
