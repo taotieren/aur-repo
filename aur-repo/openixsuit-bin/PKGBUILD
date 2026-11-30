@@ -47,6 +47,6 @@ package() {
     bsdtar -xf "${srcdir}/data.tar.gz" --numeric-owner -C "${pkgdir}/"
     # install -Dm644 license -t ${pkgdir}/usr/share/licenses/${pkgname}/
     install -vDm0644 /dev/stdin "${pkgdir}/usr/lib/udev/rules.d/99-openixsuit.rules" << EOF
-ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1f3a", ATTRS{idProduct}=="efe8", MODE="666", GROUP="uucp", TAG+="uaccess", ATTR{power/autosuspend}="-1"
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1f3a", ATTRS{idProduct}=="efe8", MODE="666", TAG+="uaccess", TEST=="power/autosuspend", ATTR{power/autosuspend}="-1"
 EOF
 }
