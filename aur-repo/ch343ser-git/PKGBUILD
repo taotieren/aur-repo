@@ -3,7 +3,7 @@
 pkgbase=ch343ser-git
 pkgname=(ch343ser-git ch343ser-dkms-git libch343ser-git)
 pkgver=r61.b5515b9
-pkgrel=4
+pkgrel=5
 pkgdesc="USB serial driver for ch342/ch343/ch344/ch347/ch347f/ch9101/ch9102/ch9103/ch9104, etc."
 arch=($CARCH)
 url="https://github.com/WCHSoftGroup/ch343ser_linux"
@@ -54,15 +54,21 @@ package_ch343ser-dkms-git() {
     arch=('any')
     install=${pkgname}.install
     cd "$srcdir/${pkgbase}/driver"
-    install -dm755 "${pkgdir}/usr/src/${pkgbase%-git}-${pkgver#r}/"
-    install -vDm644 ch343.c ch343.h -t "${pkgdir}/usr/src/${pkgbase%-git}-${pkgver#r}/"
 
-    install -vDm0644 /dev/stdin "${pkgdir}/usr/src/${pkgbase%-git}-${pkgver#r}/Makefile" <<EOF
+    # pkgver may be r61.b5515b9 or v1.2.3; DKMS needs a bare version
+    # (no leading r/v) matching /usr/src/<name>-<version>.
+    local _dkmsver=${pkgver}
+    while [[ ${_dkmsver} == [rv]* ]]; do _dkmsver=${_dkmsver#?}; done
+
+    install -dm755 "${pkgdir}/usr/src/${pkgbase%-git}-${_dkmsver}/"
+    install -vDm644 ch343.c ch343.h -t "${pkgdir}/usr/src/${pkgbase%-git}-${_dkmsver}/"
+
+    install -vDm0644 /dev/stdin "${pkgdir}/usr/src/${pkgbase%-git}-${_dkmsver}/Makefile" <<EOF
 obj-m := ch343.o
 
 KVER ?= \$(shell uname -r)
 KDIR ?= /lib/modules/\$(KVER)/build
-VERSION ?= \$(shell cat VERSION)
+VERSION ?= ${_dkmsver}
 SRC_DIR=\$(shell pwd)
 
 default:
@@ -101,12 +107,12 @@ modprobe-remove:
 dev: modprobe-remove dkms-remove dkms-add dkms-builddkms-install modprobe-install
 EOF
 
-    install -vDm0644 /dev/stdin "${pkgdir}/usr/src/${pkgbase%-git}-${pkgver#r}/dkms.conf" <<EOF
+    install -vDm0644 /dev/stdin "${pkgdir}/usr/src/${pkgbase%-git}-${_dkmsver}/dkms.conf" <<EOF
 PACKAGE_NAME="ch343ser"
-PACKAGE_VERSION="#MODULE_VERSION#"
+PACKAGE_VERSION="${_dkmsver}"
 AUTOINSTALL="yes"
 
-MAKE[0]="make KVER=\$kernelver"
+MAKE[0]="make KVER=\$kernelver VERSION=${_dkmsver}"
 
 BUILT_MODULE_NAME[0]="ch343"
 DEST_MODULE_LOCATION[0]="/updates"
@@ -126,8 +132,8 @@ EOF
 
 package_libch343ser-git() {
     pkgdesc+=" (dynamic lib)"
-    provides=("${pkgname%-git}" libch9344ser)
-    conflicts=("${pkgname%-git}" libch9344ser)
+    provides=("${pkgname%-git}")
+    conflicts=("${pkgname%-git}")
     depends=(glibc)
     arch=($CARCH)
 
@@ -139,5 +145,5 @@ package_libch343ser-git() {
 
     cd "$srcdir/${pkgbase}/lib"
     install -vDm755 "${_libdir}/dynamic/"*.so -t "${pkgdir}/usr/lib/"
-    install -vDm644 "${_libdir}/dynamic/"*.h -t "${pkgdir}/usr/include/"
+    install -vDm644 "${_libdir}/dynamic/"ch34*.h -t "${pkgdir}/usr/include/"
 }
