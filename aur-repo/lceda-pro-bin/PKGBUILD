@@ -3,31 +3,26 @@
 
 pkgname=lceda-pro-bin
 _pkgname=lceda-pro
-pkgver=4.1.105
-pkgrel=1
+pkgver=4.1.117
+pkgrel=2
 pkgdesc="免费、专业、强大的国产PCB设计工具"
 arch=("x86_64" "aarch64")
 url="https://pro.lceda.cn/"
 license=("LicenseRef-LCEDA-Proprietary")
 depends=("gtk3" "nss" "alsa-lib")
-makedepends=("curl")
+makedepends=()
 provides=("$_pkgname")
 conflicts=("$_pkgname" "$_pkgname-git" "$_pkgname-electron")
+options=(!debug !strip)
 install=$pkgname.install
 source=("$pkgname.install")
 source_x86_64=("$_pkgname-x86_64-$pkgver.zip::https://image.lceda.cn/files/lceda-pro-linux-x64-$pkgver.zip")
 source_aarch64=("$_pkgname-aarch64-$pkgver.zip::https://image.lceda.cn/files/lceda-pro-linux-arm64-$pkgver.zip")
 sha256sums=('afba3c6712227a37c08783b3cc1a97ae71e90dc2f575409213d2773372220697')
-sha256sums_x86_64=('e95a3a1f0db9e12e189225966b971b73cbe7e65dc32d14a6287854ff94dab4b0')
-sha256sums_aarch64=('2af3ca7abc297b5bcc3af83cfd27d65b06008cbc99e6f75ac15b13c44fd7b925')
-
-prepare() {
-    curl -sSfL -o "LICENSE-$pkgver.html" "https://lceda.cn/page/legal"
-}
+sha256sums_x86_64=('1338a821b71f4f92246b87e5f470a3ff53d960a714e1d83fb8600df6d5548bdb')
+sha256sums_aarch64=('6a3790ee635083e1e22bfcdb05101ad0db645b8b8d7bed787b49574fb56b7fed')
 
 package() {
-    install -Dm644 "$srcdir/LICENSE-$pkgver.html" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.html"
-
     cd "$srcdir/$_pkgname"
     if [ -f "EasyEDA-Distribution-License.txt" ]; then
         install -Dm644 "EasyEDA-Distribution-License.txt" "$pkgdir/usr/share/licenses/$pkgname/EasyEDA-DLA.txt"
