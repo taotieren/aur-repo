@@ -15,7 +15,7 @@ pkgname=(
     icesugar-pro-doc-git
 )
 pkgver=1.1a.r40.gdb920f5
-pkgrel=2
+pkgrel=3
 epoch=
 pkgdesc="iCESugar FPGA Board (base on iCE40UP5k) "
 arch=($CARCH)
