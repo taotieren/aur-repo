@@ -7,7 +7,7 @@ pkgname=(
   libsoup-docs
 )
 pkgver=2.74.3
-pkgrel=5
+pkgrel=6
 pkgdesc="HTTP client/server library for GNOME"
 url="https://wiki.gnome.org/Projects/libsoup"
 arch=(x86_64)
