@@ -2,7 +2,7 @@
 
 _pkgname='bmputil'
 pkgname="${_pkgname}-git"
-pkgver=r656.1e269c9
+pkgver=r658.de5cdf9
 pkgrel=1
 pkgdesc='A tool for managing and flashing Black Magic Probe firmware'
 arch=('any')
