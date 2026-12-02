@@ -8,7 +8,7 @@ pkgname=(
     serverstatus-server-git
 )
 pkgver=2.0.1.r19.gccea453
-pkgrel=5
+pkgrel=6
 groups=()
 pkgdesc="云探针、多服务器探针、云监控、多服务器云监控"
 arch=($CARCH)
