@@ -1,15 +1,11 @@
 maintainers:
   - github: taotieren
     email: admin@taotieren.com
-
+build_prefix: aur-repo-x86_64
 pre_build_script: aur_pre_build(maintainers=['zxp19821005'])
-  # add_makedepends(['python', 'python-build', 'python-installer', 'python-wheel', 'python-setuptools', 'openjpeg2', 'python-pyvips'])
-
 post_build_script: aur_post_build
-
-repo_depends:
-  - electron25-bin
-
+# repo_depends:
+#   -
 update_on:
   - source: aur
     aur: musicfree-desktop
