@@ -1,11 +1,12 @@
 maintainers:
   - github: taotieren
     email: admin@taotieren.com
-pre_build_script: aur_pre_build(maintainers=['envolution'])
+build_prefix: aur-repo-x86_64
+pre_build_script: aur_pre_build(maintainers=['Smoolak'])
 post_build: aur_post_build
 repo_depends:
-  - python-lapx
-  - python-thop
+  - python-ultralytics-platform
+  - python-ultralytics-thop
 update_on:
   - source: aur
     aur: python-ultralytics
