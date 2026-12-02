@@ -2,7 +2,7 @@
 pkgname=vectorcraft-bin
 _pkgname=${pkgname%-bin}
 pkgver=0.25.1
-pkgrel=2
+pkgrel=3
 pkgdesc='Vector illustration and graphics editor (prebuilt binaries)'
 arch=('x86_64' 'aarch64')
 url="https://github.com/storytold/$_pkgname"
