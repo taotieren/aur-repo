@@ -4,7 +4,7 @@
 pkgname="python-ollama"
 pkgdesc="Ollama Python library"
 pkgver=0.6.4
-pkgrel=2
+pkgrel=3
 
 arch=('any')
 license=('MIT')
