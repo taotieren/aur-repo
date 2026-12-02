@@ -4,16 +4,18 @@
 # 智能管理 /etc/pacman.conf 中的 [archlinuxcn] 和 [aur-repo] 源配置
 #
 # 用法: sudo ./install.sh [命令]
-#   install   安装所有源（archlinuxcn → aur-repo 依赖顺序）
-#   remove    移除所有源
-#   status    查看源状态
-#   help      显示帮助
+#   install     安装所有源（archlinuxcn → aur-repo 依赖顺序）
+#   remove      移除所有源
+#   status      查看源状态
+#   update-key  修复/续签 aur-repo GPG 密钥（旧密钥过期时使用）
+#   help        显示帮助
 #
 
 set -euo pipefail
 
 # ==================== 全局配置 ====================
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACMAN_CONF="/etc/pacman.conf"
 
 # 颜色
@@ -179,6 +181,26 @@ repo_uses_include() {
 
 # ==================== 源定义（数据驱动） ====================
 
+# 定位 aur-repo 公钥文件：优先脚本同目录，其次尝试从 GitHub raw 下载到临时文件
+# 成功时把绝对路径写入 stdout，失败返回 1
+locate_aur_pubkey() {
+    local candidate="${SCRIPT_DIR}/${AUR_PUBKEY_FILE}"
+    if [[ -f "$candidate" ]]; then
+        printf '%s\n' "$candidate"
+        return 0
+    fi
+    if command -v curl &>/dev/null; then
+        local tmp
+        tmp=$(mktemp) || return 1
+        if curl -fsSL --max-time 30 "$AUR_PUBKEY_URL" -o "$tmp" && [[ -s "$tmp" ]]; then
+            printf '%s\n' "$tmp"
+            return 0
+        fi
+        rm -f "$tmp"
+    fi
+    return 1
+}
+
 # 每个 keyring 包通过首次临时 Server 添加后安装
 # 定义格式: repo_name|mirrorlist_path|mirrorlist_pkg|keyring_pkg|keyring_key|extra_pkgs
 
@@ -192,6 +214,9 @@ AUR_REPO="aur-repo"
 AUR_MIRRORLIST="/etc/pacman.d/aur-repo-mirrorlist"
 AUR_MIRRORLIST_PKG="aur-repo-mirrorlist-git"
 AUR_KEYRING_KEY="FEB77F0A6AB274FB0F0E5947B327911EA9E522AC"
+AUR_KEYRING_KEY_OLD="B327911EA9E522AC"
+AUR_PUBKEY_FILE="admin@taotieren.com.asc"
+AUR_PUBKEY_URL="https://raw.githubusercontent.com/taotieren/aur-repo/main/admin@taotieren.com.asc"
 AUR_EXTRA_PKGS="devtools-aur-repo-git"
 
 # ==================== archlinuxcn 源处理 ====================
@@ -384,10 +409,44 @@ EOF
     info "已创建 aur-repo mirrorlist: ${AUR_MIRRORLIST}"
 }
 
+# 修复/续签 aur-repo GPG 密钥：删除旧密钥 → 导入续签公钥 → 重新信任
+# 用于旧密钥过期导致签名验证失败的场景；幂等，可重复执行
+refresh_aur_key() {
+    section "更新 aur-repo GPG 密钥"
+
+    local pubkey
+    if ! pubkey=$(locate_aur_pubkey); then
+        error "未找到公钥文件 ${AUR_PUBKEY_FILE}，请确认脚本同目录存在该文件，或可访问 GitHub raw"
+        return 1
+    fi
+    info "使用公钥文件: ${pubkey}"
+
+    # 1. 删除旧密钥（若存在）
+    if pacman-key --list-keys "$AUR_KEYRING_KEY_OLD" &>/dev/null; then
+        info "正在删除旧密钥 ${AUR_KEYRING_KEY_OLD}..."
+        pacman-key --delete "$AUR_KEYRING_KEY_OLD"
+    else
+        info "旧密钥 ${AUR_KEYRING_KEY_OLD} 不在 keyring 中，跳过删除"
+    fi
+
+    # 2. 导入续签后的公钥
+    info "正在导入续签后的公钥..."
+    pacman-key --add "$pubkey"
+
+    # 3. 重新信任新密钥
+    pacman-key --lsign-key "$AUR_KEYRING_KEY"
+    info "GPG 密钥 ${AUR_KEYRING_KEY} 已导入并信任"
+
+    # 清理下载的临时文件
+    if [[ "$pubkey" != "${SCRIPT_DIR}/${AUR_PUBKEY_FILE}" && -f "$pubkey" ]]; then
+        rm -f "$pubkey"
+    fi
+}
+
 setup_aur_repo() {
     section "配置 aur-repo 源"
 
-    # 1. 处理 GPG 密钥
+    # 1. 处理 GPG 密钥（新用户用 recv-keys；旧密钥过期可用 update-key 修复）
     if gpg_key_trusted "$AUR_KEYRING_KEY"; then
         info "GPG 密钥 ${AUR_KEYRING_KEY} 已信任"
     else
@@ -530,6 +589,20 @@ do_remove() {
     echo -e "${GREEN}${BOLD}✓ 移除完成！${NC}"
 }
 
+do_update_key() {
+    check_root
+
+    echo -e "${BOLD}${CYAN}╔══════════════════════════════════════╗${NC}"
+    echo -e "${BOLD}${CYAN}║   更新 aur-repo GPG 密钥             ║${NC}"
+    echo -e "${BOLD}${CYAN}╚══════════════════════════════════════╝${NC}"
+
+    refresh_aur_key
+
+    echo ""
+    echo -e "${GREEN}${BOLD}✓ 密钥更新完成！${NC}"
+    echo -e "  现在可以执行 ${CYAN}pacman -Syu${NC} 验证签名是否正常"
+}
+
 do_status() {
     echo -e "${BOLD}${CYAN}╔══════════════════════════════════════╗${NC}"
     echo -e "${BOLD}${CYAN}║        源配置状态检查                ║${NC}"
@@ -626,10 +699,11 @@ usage() {
     echo -e "${BOLD}用法:${NC} $(basename "$0") <命令>"
     echo ""
     echo -e "${BOLD}命令:${NC}"
-    echo -e "  ${CYAN}install${NC}   安装 archlinuxcn + aur-repo 源（含 keyring、mirrorlist 包）"
-    echo -e "  ${CYAN}remove${NC}    交互式移除所有源配置"
-    echo -e "  ${CYAN}status${NC}    查看源配置状态（无需 root）"
-    echo -e "  ${CYAN}help${NC}      显示此帮助信息"
+    echo -e "  ${CYAN}install${NC}     安装 archlinuxcn + aur-repo 源（含 keyring、mirrorlist 包）"
+    echo -e "  ${CYAN}remove${NC}      交互式移除所有源配置"
+    echo -e "  ${CYAN}status${NC}      查看源配置状态（无需 root）"
+    echo -e "  ${CYAN}update-key${NC}  修复 aur-repo GPG 密钥（旧密钥过期/续签后使用，需 root）"
+    echo -e "  ${CYAN}help${NC}        显示此帮助信息"
     echo ""
     echo -e "${BOLD}说明:${NC}"
     echo -e "  aur-repo 中的包依赖 archlinuxcn 源，因此安装时按以下顺序处理："
@@ -644,17 +718,19 @@ usage() {
     echo -e "    ${CYAN}Include = /etc/pacman.d/aur-repo-mirrorlist${NC}"
     echo ""
     echo -e "${BOLD}示例:${NC}"
-    echo -e "  sudo $(basename "$0") ${CYAN}install${NC}    # 一键安装所有源"
-    echo -e "  sudo $(basename "$0") ${CYAN}remove${NC}     # 交互式移除"
-    echo -e "  $(basename "$0") ${CYAN}status${NC}           # 查看状态"
+    echo -e "  sudo $(basename "$0") ${CYAN}install${NC}        # 一键安装所有源"
+    echo -e "  sudo $(basename "$0") ${CYAN}remove${NC}         # 交互式移除"
+    echo -e "  $(basename "$0") ${CYAN}status${NC}               # 查看状态"
+    echo -e "  sudo $(basename "$0") ${CYAN}update-key${NC}     # 修复过期/续签的 GPG 密钥"
 }
 
 # ==================== 入口 ====================
 
 case "${1:-}" in
-    install)  do_install  ;;
-    remove)   do_remove   ;;
-    status)   do_status   ;;
+    install)    do_install    ;;
+    remove)     do_remove     ;;
+    status)     do_status     ;;
+    update-key) do_update_key ;;
     help|--help|-h) usage ;;
     *)
         usage

@@ -70,6 +70,14 @@ sudo pacman-key --recv-keys FEB77F0A6AB274FB0F0E5947B327911EA9E522AC
 sudo pacman-key --lsign-key FEB77F0A6AB274FB0F0E5947B327911EA9E522AC
 ```
 
+If you already imported the old key and it has expired, replace it with the renewed one. The public key is available as [`admin@taotieren.com.asc`](admin@taotieren.com.asc) in this repository:
+
+```bash
+sudo pacman-key --delete B327911EA9E522AC
+sudo pacman-key --add <(curl -fsSL https://raw.githubusercontent.com/taotieren/aur-repo/main/admin@taotieren.com.asc)
+sudo pacman-key --lsign-key FEB77F0A6AB274FB0F0E5947B327911EA9E522AC
+```
+
 ## [devtools-aur-repo](https://github.com/taotieren/repo-misc-tools/tree/main/devtools-aur-repo)
 
 ```bash
