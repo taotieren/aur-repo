@@ -3,7 +3,7 @@
 pkgname=python-wadler-lindig
 _pkgname=wadler_lindig
 pkgver=0.1.8
-pkgrel=5
+pkgrel=6
 pkgdesc='A Wadler–Lindig pretty-printer for Python.'
 arch=('any')
 url='https://github.com/patrick-kidger/wadler_lindig'
