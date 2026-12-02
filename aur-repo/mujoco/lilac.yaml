@@ -10,5 +10,5 @@ repo_depends:
   - tinyobjloader
 update_on:
   - source: github
-    github: deepmind/mujoco
+    github: google-deepmind/mujoco
     use_latest_release: true
