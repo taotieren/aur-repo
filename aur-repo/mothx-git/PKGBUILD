@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=mothx-git
-pkgver=1.3.109.pre.2.r0.ge8b8447
+pkgver=1.3.109.pre.2.r1.gd92ec8e
 pkgrel=1
 pkgdesc="🚀 One Binary to Rule Them All — Your AI Coding Assistant in the Terminal"
 arch=($CARCH)
