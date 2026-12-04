@@ -2,7 +2,7 @@
 
 pkgname=python-pyhsslms
 _name=${pkgname#python-}
-pkgver=2.0.0
+pkgver=2.0.1
 pkgrel=1
 pkgdesc="HSS/LMS Digital Signature library for Python"
 provides=(${pkgname})
@@ -26,7 +26,7 @@ makedepends=(
 optdepends=()
 license=('MIT')
 source=("${_name}::git+${url}.git#tag=$pkgver")
-sha256sums=('08e85ac688718ac316cbcecaa95c610d8094a299536e14379b78eb091adf446a')
+sha256sums=('2b99a028d52a8a537a4c51172cc5e7f0db62e279808c4a8c52394a7e46871a37')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
