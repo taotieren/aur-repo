@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=ma35d1-nuwriter-git
-pkgver=1.08_20260515.r11.g3a0c5f8
+pkgver=1.08_20260515.r17.g82b49e9
 pkgrel=1
 epoch=
 pkgdesc="MA35D1 NuWriter"
