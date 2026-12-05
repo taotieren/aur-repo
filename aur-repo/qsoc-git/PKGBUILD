@@ -18,6 +18,7 @@ depends=(
     $_qt-base
     $_qt-declarative
     $_qt-svg
+    $_qt-5compat
     zlib
 )
 makedepends=(
