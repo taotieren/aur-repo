@@ -2,7 +2,7 @@
 
 pkgname=kotonoha
 pkgver=0.4.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Wayland lyrics overlay for MPRIS-compatible media players"
 provides=(${pkgname})
 conflicts=(${pkgname})
@@ -11,9 +11,11 @@ url="https://github.com/locez/kotonoha"
 _pydeps=(
     aiohttp
     dbus-fast
+    keyring
     mutagen
     pyqt6
     qasync
+    yaml
 )
 depends=(
     hicolor-icon-theme
