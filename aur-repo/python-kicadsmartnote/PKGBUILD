@@ -3,7 +3,7 @@
 pkgname=python-kicadsmartnote
 _name=${pkgname#python-}
 pkgver=0.5.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Parametric engineering calculation and rich-text annotation widget system for KiCad 9/10"
 provides=(${pkgname})
 conflicts=(${pkgname})
