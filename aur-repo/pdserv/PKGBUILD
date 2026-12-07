@@ -31,17 +31,20 @@ optdepends=(
 backup=()
 options=()
 #install=${pkgname}.install
-source=(
-    "${pkgname}-${pkgver}.tar.gz::${url}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz")
+source=("${pkgname}::git+${url}.git#tag=${pkgver}")
+sha256sums=('eebc479ddaa73a7a1d3cae70f4b375996e11ce6eb0534eaa92c2e8ec7a3de80b')
 
-sha256sums=('31f967edae337144697d189b53d5e1b47338d2ac7d367d0119a70f4abdd26a29')
+prepare() {
+    git -C "${srcdir}/${pkgname}" clean -dfx
+}
 
 build() {
-    cd "${srcdir}/${pkgname}-${pkgver}"
+    cd "${srcdir}/${pkgname}"
     cmake -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DPAM_SERVICE_DIR=/etc/security \
-	 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DENABLE_PACKAGE_METADATA=OFF \
         -Wno-author \
         -B build \
         -G Ninja
@@ -50,6 +53,5 @@ build() {
 }
 
 package() {
-
-    DESTDIR="${pkgdir}" ninja -C "${srcdir}"/${pkgname}-${pkgver}/build install
+    DESTDIR="${pkgdir}" ninja -C "${srcdir}"/${pkgname}/build install
 }
