@@ -3,7 +3,7 @@
 pkgbase=pdcom-gateway
 pkgname=(python-pdcom-gateway)
 pkgver=0.1.3
-pkgrel=4
+pkgrel=5
 pkgdesc="PdCom Gateway - This is a tiny python application to implement protocol adaptors."
 arch=(any)
 url="https://gitlab.com/etherlab.org/pdcom-gateway"
@@ -17,6 +17,7 @@ depends=(
     python-libconf
 )
 makedepends=(
+    git
     python-build
     python-installer
     python-wheel
@@ -26,18 +27,20 @@ checkdepends=()
 backup=()
 options=()
 #install=${pkgname}.install
-source=(
-    "${pkgbase}-${pkgver}.tar.gz::${url}/-/archive/${pkgver}/${pkgbase}-${pkgver}.tar.gz")
+source=("${pkgbase}::git+${url}.git#tag=${pkgver}")
 
-sha256sums=('aaf1aa3dbf72ce302a204ee003f8023f9ea20ab49af1353457379ecd6d0fab26')
+sha256sums=('1b50759a73d3ec4ddf2f09668492437ef8ee284319971233e076483988f578eb')
+
+prepare() {
+    git -C "${srcdir}/${pkgbase}" clean -dfx
+}
 
 build() {
-    cd "${srcdir}/${pkgbase}-${pkgver}"
+    cd "${srcdir}/${pkgbase}"
     python -m build --wheel --no-isolation
 }
 
 package() {
-
-    cd "${srcdir}"/${pkgbase}-${pkgver}/
+    cd "${srcdir}"/${pkgbase}
     python -m installer --destdir="${pkgdir}" dist/*.whl
 }
