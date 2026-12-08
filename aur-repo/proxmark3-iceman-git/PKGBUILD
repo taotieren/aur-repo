@@ -88,6 +88,8 @@ build() {
 
   mkdir "$DESTDIR"
 
+  _jobs=${NPROC:-$(nproc)}
+
   STANDALONE_MODES=(
     'LF_SKELETON'
     'LF_EM4100EMUL'
@@ -157,20 +159,20 @@ build() {
   )
 
   # Build recovery (without PLATFORM_EXTRAS and STANDALONE)
-  make \
+  make -j"${_jobs}" \
     PLATFORM="PM3RDV4" STANDALONE= FWTAG="rdv4-nostandalone" recovery/install
-  make \
+  make -j"${_jobs}" \
     PLATFORM="PM3OTHER" STANDALONE= FWTAG="other-nostandalone" recovery/install
 
   # Build common standalone firmwares. BTADDON is only needed by a few modes
   # and otherwise pushes DANKARMULTI over the RDV4 osimage size limit.
   for standalone in ${STANDALONE_MODES[@]}; do
 
-    make \
+    make -j"${_jobs}" \
       PLATFORM="PM3RDV4" STANDALONE="${standalone}" \
       FWTAG="rdv4-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
 
-    make \
+    make -j"${_jobs}" \
       PLATFORM="PM3OTHER" STANDALONE="${standalone}" \
       FWTAG="other-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
 
@@ -188,7 +190,7 @@ build() {
       skip_args=("${HF_COLIN_SKIP[@]}")
     fi
 
-    make \
+    make -j"${_jobs}" \
       PLATFORM="PM3RDV4" "${platform_extras[@]}" "${skip_args[@]}" \
       STANDALONE="${standalone}" \
       FWTAG="rdv4-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
@@ -197,7 +199,7 @@ build() {
 
   # Build & install other targets
   #   make {client,bootrom,recovery,mfc_card_only,mfc_card_reader,mfd_aes_brute,fpga_compress,cryptorf,common}/install
-  make install
+  make -j"${_jobs}" install
 }
 
 # check() {
