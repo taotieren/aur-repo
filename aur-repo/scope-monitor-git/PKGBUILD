@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=scope-monitor-git
-pkgver=0.7.0.r0.g94f5402
+pkgver=0.7.1.r0.g36dff14
 pkgrel=1
 pkgdesc="A multi-platform serial monitor with user-extensible features"
 arch=($CARCH)
