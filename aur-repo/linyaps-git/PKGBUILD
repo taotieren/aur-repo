@@ -96,6 +96,11 @@ build() {
     -DCMAKE_INSTALL_LIBEXECDIR=lib \
     -DCPM_LOCAL_PACKAGES_ONLY=ON \
     -DLINGLONG_EXPORT_PATH=apps/share \
+    -DBUILD_TESTING=OFF \
+    -DENABLE_TESTING=OFF \
+    -Dlinglong_ENABLE_TESTING=OFF \
+    -Dlinglong_ENABLE_EXAMPLES=OFF \
+    -Dytj_ENABLE_TESTING=OFF \
     -Wno-author \
     -B build \
     -G Ninja
