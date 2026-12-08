@@ -138,6 +138,23 @@ build() {
     'HF_CARDHOPPER'
     'HF_REBLAY'
   )
+  HF_COLIN_SKIP=(
+    'SKIP_LF=1'
+    'SKIP_HITAG=1'
+    'SKIP_EM4x50=1'
+    'SKIP_EM4x70=1'
+    'SKIP_ZX8211=1'
+    'SKIP_ISO15693=1'
+    'SKIP_LEGICRF=1'
+    'SKIP_ISO14443b=1'
+    'SKIP_DESFIRE_SIM=1'
+    'SKIP_ICLASS=1'
+    'SKIP_SEOS=1'
+    'SKIP_FELICA=1'
+    'SKIP_NFCBARCODE=1'
+    'SKIP_HFSNIFF=1'
+    'SKIP_HFPLOT=1'
+  )
 
   # Build recovery (without PLATFORM_EXTRAS and STANDALONE)
   make \
@@ -166,8 +183,14 @@ build() {
       platform_extras=('PLATFORM_EXTRAS=BTADDON')
     fi
 
+    skip_args=()
+    if [[ "${standalone}" == "HF_COLIN" ]]; then
+      skip_args=("${HF_COLIN_SKIP[@]}")
+    fi
+
     make \
-      PLATFORM="PM3RDV4" "${platform_extras[@]}" STANDALONE="${standalone}" \
+      PLATFORM="PM3RDV4" "${platform_extras[@]}" "${skip_args[@]}" \
+      STANDALONE="${standalone}" \
       FWTAG="rdv4-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
 
   done
