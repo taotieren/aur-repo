@@ -23,10 +23,10 @@ makedepends=(
 )
 backup=()
 options=('!debug')
-install=${pkgname}.install
+install=${pkgname%-git}.install
 source=(
     "${pkgname}::git+${url}.git"
-    "${pkgname}.install"
+    "${pkgname%-git}.install"
 )
 sha256sums=('SKIP' 'SKIP')
 
