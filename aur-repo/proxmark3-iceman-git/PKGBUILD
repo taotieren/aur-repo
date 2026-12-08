@@ -1,5 +1,5 @@
-# Maintainer: edward-p <edward At edward-p Dot xyz>
 # Maintainer: taotieren <admin@taotieren.com>
+# Contributor: edward-p <edward At edward-p Dot xyz>
 
 pkgname=proxmark3-iceman-git
 pkgver=4.23346.r1200.gd41d126
@@ -102,9 +102,13 @@ build() {
     'LF_SAMYRUN'
     'HF_14ASNIFF'
     'HF_14BSNIFF'
+    'HF_15SIM'
     'HF_15SNIFF'
     'HF_AVEFUL'
     'HF_CRAFTBYTE'
+    'HF_DOEGOX_AUTH0'
+    'HF_DOEGOX_COMMIT'
+    'HF_EMVPNG'
     'HF_LEGIC'
     'HF_MATTYRUN'
     'HF_MSDSAL'
@@ -125,7 +129,13 @@ build() {
     'HF_COLIN'
     'HF_ICECLASS'
     'HF_LEGICSIM'
+    'HF_LEGIC_RDV4'
     'HF_MFCSIM'
+    'HF_REBLAY'
+    'HF_ST25_TEAROFF'
+  )
+  BT_STANDALONE_MODES=(
+    'HF_CARDHOPPER'
     'HF_REBLAY'
   )
 
@@ -135,14 +145,12 @@ build() {
   make \
     PLATFORM="PM3OTHER" STANDALONE= FWTAG="other-nostandalone" recovery/install
 
-  # These firmware is not needed.
-  # rm build/usr/share/proxmark3/firmware/{fullimage-rdv4-nostandalone.elf,fullimage-other-nostandalone.elf}
-
-  # Build various firmwares
+  # Build common standalone firmwares. BTADDON is only needed by a few modes
+  # and otherwise pushes DANKARMULTI over the RDV4 osimage size limit.
   for standalone in ${STANDALONE_MODES[@]}; do
 
     make \
-      PLATFORM="PM3RDV4" PLATFORM_EXTRAS="BTADDON" STANDALONE="${standalone}" \
+      PLATFORM="PM3RDV4" STANDALONE="${standalone}" \
       FWTAG="rdv4-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
 
     make \
@@ -153,8 +161,13 @@ build() {
 
   for standalone in ${RDV4_STANDALONE_MODES[@]}; do
 
+    platform_extras=()
+    if [[ " ${BT_STANDALONE_MODES[*]} " == *" ${standalone} "* ]]; then
+      platform_extras=('PLATFORM_EXTRAS=BTADDON')
+    fi
+
     make \
-      PLATFORM="PM3RDV4" PLATFORM_EXTRAS="BTADDON" STANDALONE="${standalone}" \
+      PLATFORM="PM3RDV4" "${platform_extras[@]}" STANDALONE="${standalone}" \
       FWTAG="rdv4-"$(echo ${standalone} | tr '[:upper:]' '[:lower:]') armsrc/install
 
   done
