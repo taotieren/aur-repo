@@ -2,7 +2,7 @@
 pkgname=texturecraft-bin
 _pkgname=texturecraft
 pkgver=0.7.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Paint PBR textures directly on 3D meshes (prebuilt binary)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/storytold/$_pkgname"
