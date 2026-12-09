@@ -29,8 +29,8 @@ depends=(
   libzip
   zlib 
   qt6-base
-  qt6-multimedia
   qt6-httpserver
+  qt6-multimedia
   qt6-serialport
   qt6-websockets
 )
