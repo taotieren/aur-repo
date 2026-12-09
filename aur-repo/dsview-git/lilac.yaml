@@ -10,4 +10,5 @@ repo_depends:
   - python-toon
 update_on:
   - source: github
-    github: DreamSourceLab/DSView
+    github: Schildkroet/DSView
+    # github: DreamSourceLab/DSView
