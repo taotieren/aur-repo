@@ -24,7 +24,7 @@ optdepends=(
     "ttf-droid: General-purpose fonts released by Google as part of Android"
 )
 backup=()
-options=('!lto')
+options=('!lto' !debug !strip)
 install=
 source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
 sha256sums=('b21806f69f1e1b0b576041dd90907571adda01935cc0bb67327155b820080bce')
