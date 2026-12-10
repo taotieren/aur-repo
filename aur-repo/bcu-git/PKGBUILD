@@ -42,7 +42,7 @@ sha256sums=('SKIP')
 
 pkgver() {
     cd "${srcdir}/${pkgbase%-git}"
-    git describe --long --tags | sed 's/\([^-]*-g\)/r\1/;s/bcu_//g;s/-/./g'
+    git describe --long --tags | sed 's/\([^-]*-g\)/r\1/;s/bcu_//g;s/-/+/g'
 }
 
 prepare() {
