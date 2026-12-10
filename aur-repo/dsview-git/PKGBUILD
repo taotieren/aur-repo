@@ -58,7 +58,7 @@ pkgver() {
 prepare() {
   git -C "${srcdir}/${pkgname}" clean -dfx
   cd "${srcdir}"/${pkgname}/
-  sed -i 's#MODE="0666"#TAG+="uaccess"#' DSView/DreamSourceLab.rules
+  sed -i 's#GROUP="plugdev"#GROUP="uucp"#' DSView/DreamSourceLab.rules
 }
 
 build() {
