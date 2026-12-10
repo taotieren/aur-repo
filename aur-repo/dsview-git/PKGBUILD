@@ -5,7 +5,7 @@
 
 pkgname=dsview-git
 pkgver=1.6.2+r30+g5a5e608
-pkgrel=0
+pkgrel=1
 pkgdesc='An open source multi-function instrument for everyone'
 arch=($CARCH)
 url='http://www.dreamsourcelab.com/'
