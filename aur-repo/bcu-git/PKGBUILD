@@ -2,7 +2,7 @@
 
 pkgbase=bcu-git
 pkgname=bcu-git
-pkgver=1.1.132.r2.gdf03951
+pkgver=1.1.132+r2+g9c58a7b
 pkgrel=1
 epoch=
 pkgdesc="bcu (Board Control Utilities)"
