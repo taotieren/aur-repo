@@ -2,6 +2,7 @@
 
 pkgname=qsoc-git
 pkgver=2.15.4.r0.g26c9e04
+pkgrel=1
 pkgdesc="QSoC - Quick System on Chip Studio"
 arch=($CARCH)
 url="https://github.com/vowstar/qsoc"
