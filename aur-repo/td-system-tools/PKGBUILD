@@ -12,10 +12,10 @@ license=('GPL-3.0-only')
 provides=(${pkgname} ${pkgname#td-})
 conflicts=(${pkgname} ${pkgname#td-})
 depends=(
-    bash
-    glibc
+    sh
     python
-    python-netifaces
+    python-psutil
+    systemd-libs
 )
 makedepends=(
     gettext
