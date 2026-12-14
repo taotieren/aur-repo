@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=qsoc-git
-pkgver=2.16.1.r0.g0b9ba52
+pkgver=2.16.2.r0.gb1e2346
 pkgrel=1
 pkgdesc="QSoC - Quick System on Chip Studio"
 arch=($CARCH)
