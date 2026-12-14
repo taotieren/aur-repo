@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=phosphor-logging-git
-pkgver=r1273.c8dccda
+pkgver=r1274.f33b8fb
 pkgrel=1
 epoch=
 pkgdesc="Libraries for common event and logging creation."
