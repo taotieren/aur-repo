@@ -4,7 +4,7 @@
 # Contributor: Thomas Krug <t.krug@elektronenpumpe.de>
 
 pkgname=dsview-git
-pkgver=1.6.2+r30+g5a5e608
+pkgver=1.6.2+r33+gc17fa8b
 pkgrel=1
 pkgdesc='An open source multi-function instrument for everyone'
 arch=($CARCH)
