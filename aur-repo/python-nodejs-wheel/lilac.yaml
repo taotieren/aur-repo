@@ -4,7 +4,7 @@ maintainers:
 build_prefix: aur-repo-x86_64
 pre_build_script: |
   aur_pre_build(maintainers=['robertwalter', 'tippfehlr'])
-  add_makedepends(['cmake'])
+  add_makedepends(['cmake', 'ninja'])
 post_build: aur_post_build
 # repo_depends:
 #   - 
