@@ -11,7 +11,7 @@ post_build_script: |
 #   - 
 update_on:
   - source: github
-    github: gxxk-dev/fh_tool-cli
+    github: mangiucugna/json_repair
     use_max_tag: true
     prefix: v
   - alias: python
