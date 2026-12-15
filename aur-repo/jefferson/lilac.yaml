@@ -2,7 +2,14 @@ maintainers:
   - github: taotieren
     email: admin@taotieren.com
 build_prefix: aur-repo-x86_64
-pre_build_script: aur_pre_build(maintainers='spoof')
+pre_build_script: |
+  aur_pre_build(maintainers='spoof')
+  
+  run_cmd(['curl', '-L', '-o', 'PKGBUILD', 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=jefferson'])
+
+  run_cmd(['sed', '-i', 's|<0.3|<0.4|', 'PKGBUILD'])
+  
+  run_cmd(['updpkgsums'])
 post_build: aur_post_build
 repo_depends:
   - python-lzallright
