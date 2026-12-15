@@ -26,7 +26,6 @@ depends=(
 )
 makedepends=(
     git
-    'python-poetry'
     'python-hatchling'
     'python-build'
     'python-installer'
