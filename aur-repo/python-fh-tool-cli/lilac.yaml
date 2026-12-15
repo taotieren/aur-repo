@@ -9,7 +9,7 @@ post_build_script: |
   update_aur_repo()
 repo_depends:
   - jefferson
-  - proot
+  - proot-git
   - python-ubi-reader
 update_on:
   - source: github
