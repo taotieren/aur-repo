@@ -3,7 +3,7 @@
 
 pkgname=python-json-repair
 _name=${pkgname#python-}
-pkgver=0.64.9
+pkgver=0.64.10
 pkgrel=1
 pkgdesc="A package to repair broken json strings"
 provides=(${pkgname})
@@ -36,7 +36,7 @@ checkdepends=(
 optdepends=()
 license=('MIT')
 source=("${_name}::git+${url}.git#tag=v$pkgver")
-sha256sums=('29a0d96d6f14e03fbe807275cbec2fcf58d78e85e3f1368767aa0256881315ea')
+sha256sums=('549c288c3eee060df01f51e37d60165df1b94d02bbf18f1eb977364b45d33f22')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
