@@ -3,7 +3,7 @@
 pkgname=python-ubi-reader
 _name=${pkgname#python-}
 pkgver=0.8.16
-pkgrel=1
+pkgrel=2
 pkgdesc="Extract files from UBI and UBIFS images"
 provides=(${pkgname})
 conflicts=(${pkgname})
