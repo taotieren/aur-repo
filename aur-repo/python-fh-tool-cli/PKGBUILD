@@ -3,7 +3,7 @@
 pkgname=python-fh-tool-cli
 _name=${pkgname#python-}
 pkgver=0.2.9
-pkgrel=2
+pkgrel=3
 pkgdesc="A Python CLI for locally managing FiberHome fh_tool interfaces"
 provides=(${pkgname})
 conflicts=(${pkgname})
