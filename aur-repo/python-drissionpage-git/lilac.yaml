@@ -1,0 +1,17 @@
+maintainers:
+  - github: taotieren
+    email: admin@taotieren.com
+build_prefix: aur-repo-x86_64
+pre_build: vcs_update
+post_build_script: |
+  git_pkgbuild_commit()
+  update_aur_repo()
+repo_depends:
+  - python-drissonrecord-git
+  - python-drissonget-git
+update_on:
+  - source: git
+    git: "https://gitcode.com/g1879/DrissionPage.git"
+    use_commit: true
+    lilac_throttle: 5d
+  - alias: python
