@@ -2,8 +2,8 @@
 
 pkgname=python-blacksheep
 _name=${pkgname#python-}
-pkgver=2.6.3
-pkgrel=3
+pkgver=2.6.4
+pkgrel=1
 epoch=
 pkgdesc="Fast web framework for Python asyncio"
 arch=($CARCH)
@@ -56,7 +56,7 @@ optdepends=()
 options=()
 source=("${_name}::git+${url}.git#tag=v${pkgver}")
 noextract=()
-sha256sums=('4a5dee50beb1f68ce66f2915606e3f1be67c52d5154661875a64821f62c0a9a6')
+sha256sums=('55c0a007f526afd7e1db74542e05445f234423d3cbe3dccdc9e843901cb248a2')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
