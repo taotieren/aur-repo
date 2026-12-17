@@ -3,7 +3,7 @@
 pkgname=python-unblob
 _name=${pkgname#python-}
 pkgver=26.11.26
-pkgrel=0
+pkgrel=1
 pkgdesc="Extract files from any kind of container formats"
 provides=(${pkgname} ${_name})
 conflicts=(${pkgname} ${_name})
