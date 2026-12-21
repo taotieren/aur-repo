@@ -9,9 +9,11 @@ arch=($CARCH)
 url="https://github.com/xboot/xrock"
 license=('MIT')
 depends=(
-    'glibc'
-    'libusb')
-makedepends=('git' 'gcc')
+    libusb
+)
+makedepends=(
+    git
+)
 optdepends=()
 provides=(${pkgname%-git})
 conflicts=(${pkgname%-git})
@@ -33,7 +35,7 @@ build() {
 }
 
 package() {
-    install -Dm0755 "${srcdir}/${pkgname%-git}/${pkgname%-git}" "${pkgdir}/usr/bin/${pkgname%-git}"
-    install -Dm0644 "${srcdir}/${pkgname%-git}/99-xrock.rules" "${pkgdir}/etc/udev/rules.d/99-xrock.rules"
-    install -Dm0644 "${srcdir}/${pkgname%-git}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    install -Dm0755 "${srcdir}/${pkgname%-git}/${pkgname%-git}" -t "${pkgdir}/usr/bin/"
+    install -Dm0644 "${srcdir}/${pkgname%-git}/99-xrock.rules" -t "${pkgdir}/etc/udev/rules.d/"
+    install -Dm0644 "${srcdir}/${pkgname%-git}/LICENSE" -t "${pkgdir}/usr/share/licenses/${pkgname}/"
 }
