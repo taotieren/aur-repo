@@ -92,11 +92,12 @@ package_kh-ucanfd-dkms() {
     install -Dm0755 kcan_monitor -t ${pkgdir}/usr/bin/
     install -Dm0755 udev/kcan_usb_minor_check.bash -t ${pkgdir}/usr/bin/
     install -Dm0644 kcan.conf -t ${pkgdir}/usr/lib/modprobe.d/
-    install -Dm0644 udev/45-kcan.rules -t ${pkgdir}/usr/lib/udev/rules.d/
+    install -Dm0644 udev/*.rules -t ${pkgdir}/usr/lib/udev/rules.d/
     install -Dm0644 udev/blacklist-kunhong.conf -t ${pkgdir}/usr/lib/modprobe.d/
 
     install -Dm0644 Makefile -t "${_src_dir}/"
     install -Dm0644 *.h -t "${_src_dir}/"
+    install -Dm0644 *.mk -t "${_src_dir}/"
     install -Dm0644 src/* -t "${_src_dir}/src"
 
     install -Dm644 /dev/stdin "${_src_dir}/dkms.conf" <<EOF
