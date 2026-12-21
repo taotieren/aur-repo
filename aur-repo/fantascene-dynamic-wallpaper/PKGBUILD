@@ -1,4 +1,4 @@
-# Contributor: taotieren <admin@taotieren.com>
+# Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=fantascene-dynamic-wallpaper
 pkgver=2.1.6
@@ -23,11 +23,11 @@ depends=(
     ${_qt}-charts
     ${_qt}-base
     ${_qt}-multimedia
+    ${_qt}-webengine
 )
 makedepends=(
     git
     ${_qt}-tools
-    ${_qt}-webengine
     pkgconfig
     make
 )
