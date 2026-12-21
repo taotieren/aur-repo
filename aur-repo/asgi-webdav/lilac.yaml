@@ -8,7 +8,7 @@ repo_depends:
   - python-asgi-middleware-static-file
   - python-dataclass-click
   - python-dataclass-wizard
-  - python-httpx-kerberos
+  - python-httpx2-kerberos
   - python-lazy-imports
 update_on:
   - source: aur
