@@ -9,6 +9,7 @@ post_build_script: |
 # repo_depends:
 #   - 
 update_on:
-  - source: regex
-    url: https://gitee.com/ChengDu-KunHong/KH-UCANFD_Linux_SDK/releases/
-    regex: 'KH-UCANFD Linux SDK v([\d.]+)'
+  - source: github
+    github: kunhong-elec/KH-UCANFD-Linux-SDK
+    use_latest_release: true
+    prefix: v

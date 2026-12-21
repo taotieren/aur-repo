@@ -7,7 +7,7 @@ pkgrel=0
 epoch=
 pkgdesc="KunHong UCANFD Linux driver"
 arch=($CARCH)
-url="https://gitee.com/ChengDu-KunHong/KH-UCANFD_Linux_SDK"
+url="https://github.com/kunhong-elec/KH-UCANFD-Linux-SDK"
 license=('GPL-2.0-only' 'LGPL-2.1-only')
 depends=(
     sh
@@ -45,9 +45,9 @@ prepare() {
 
 build() {
     cd ${srcdir}/${_name}-${pkgver}
+    # Do not inject DESTDIR into Makefile variables here. The package step
+    # passes absolute PKGDIR paths directly to INSTALL_DIR/SCRIPT_DIR.
     sed -i -e 's|sudo ||g' \
-        -e 's|$(INSTALL_DIR)|$(DESTDIR)$(INSTALL_DIR)|g' \
-        -e 's|$(SCRIPT_DIR)|$(DESTDIR)$(SCRIPT_DIR)|g' \
         -e 's|-m|-Dm|g' KH-socket-can-test/Makefile
 
     make -C tools/fw_tool/ 
@@ -74,9 +74,16 @@ package_kh-ucanfd() {
     cd ${srcdir}/${_name}-${pkgver}
 
     make -C tools/fw_tool/ PREFIX="/usr" DESTDIR="$pkgdir" install
-    make -C KH-socket-can-test INSTALL_DIR="/usr/bin" DESTDIR="$pkgdir" install
+    make -C KH-socket-can-test \
+        INSTALL_DIR="${pkgdir}/usr/bin" \
+        SCRIPT_DIR="${pkgdir}/usr/bin" \
+        install
     install -Dm0755 tools/fw_tool/kcan_fw_upgrade.py -t ${pkgdir}/usr/bin/
-    install -Dm644 tools/fw_tool/README.md -t ${pkgdir}/usr/share/doc/${pkgname}/
+    install -Dm0644 tools/fw_tool/README.md -t ${pkgdir}/usr/share/doc/${pkgname}/
+
+    install -Dm0644 tools/kcan_rx_balance.py -t ${pkgdir}/usr/lib/${pkgname}/tools/
+    install -Dm0644 tools/time_sync/*.py -t ${pkgdir}/usr/lib/${pkgname}/tools/time_sync/
+
     install -Dm644 LICENSE* -t ${pkgdir}/usr/share/licenses/${pkgname}/
     rm -rf ${pkgdir}/build
 }
@@ -122,5 +129,5 @@ EOF
     install -Dm644 /dev/stdin "${pkgdir}/etc/modules-load.d/${pkgname}.conf" <<EOF
 kcan
 EOF
-    install -Dm644 "${srcdir}"/${_name}-${pkgver}/LICENSE* -t "${pkgdir}/usr/share/licenses/${pkgname}"
+    install -Dm644 ../LICENSE* -t "${pkgdir}/usr/share/licenses/${pkgname}"
 }
