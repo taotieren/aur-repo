@@ -11,4 +11,4 @@ post_build_script: |
 update_on:
   - source: regex
     url: https://gitee.com/ChengDu-KunHong/KH-UCANFD_Linux_SDK/releases/
-    regex: 'KH-UCANFD_Linux_SDK-v([\d.]+)'
+    regex: 'KH-UCANFD Linux SDK v([\d.]+)'
