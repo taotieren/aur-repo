@@ -27,7 +27,7 @@ depends=(
 makedepends=(
     git
     ${_qt}-tools
-    pkgconfig
+    pkgconf
     make
 )
 source=("${pkgname%-git}::git+${url}.git")

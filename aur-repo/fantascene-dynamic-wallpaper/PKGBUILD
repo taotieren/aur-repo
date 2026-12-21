@@ -12,7 +12,6 @@ conflicts=(${pkgname} ${pkgname}-git)
 _qt=qt6
 depends=(
     glib2
-    libgcc_s.so
     libstdc++.so
     libglvnd
     libx11
@@ -28,7 +27,7 @@ depends=(
 makedepends=(
     git
     ${_qt}-tools
-    pkgconfig
+    pkgconf
     make
 )
 source=("${pkgname}::git+${url}.git#tag=${pkgver}")
