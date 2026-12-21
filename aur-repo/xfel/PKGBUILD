@@ -17,7 +17,7 @@ makedepends=(
 )
 checkdepends=()
 optdepends=()
-provides=()
+provides=(xfel)
 conflicts=(xfel)
 replaces=()
 backup=()
@@ -39,7 +39,6 @@ build() {
 }
 
 package() {
-    install -Dm0755 "${srcdir}/${pkgname}/${pkgname}" -t "${pkgdir}/usr/bin/"
-    install -Dm0644 "${srcdir}/${pkgname}/99-xfel.rules" -t "${pkgdir}/etc/udev/rules.d/"
-    install -Dm0644 "${srcdir}/${pkgname}/LICENSE" -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+    cd "${srcdir}/${pkgname}"
+    make DESTDIR="${pkgdir}" PREFIX=/usr install
 }
