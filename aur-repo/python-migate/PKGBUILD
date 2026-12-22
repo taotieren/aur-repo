@@ -3,7 +3,7 @@
 pkgname=python-migate
 _name=${pkgname#python-}
 pkgver=1.2.0
-pkgrel=0
+pkgrel=1
 pkgdesc="migate is a simplified Xiaomi authentication gateway for Python projects"
 provides=(${pkgname})
 conflicts=(${pkgname})
