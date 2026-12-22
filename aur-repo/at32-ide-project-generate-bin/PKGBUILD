@@ -24,6 +24,7 @@ optdepends=(
   'at-link-console'
   'at32-bootloader-doc'
   'at32-ide'
+  'at32-insight-view'
   'at32-new-clock-configuration'
   'at32-work-bench'
   'at32-openocd'

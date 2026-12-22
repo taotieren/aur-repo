@@ -29,6 +29,7 @@ optdepends=(
     'at32-bootloader-doc'
     'at32-ide'
     'at32-ide-project-generate'
+    'at32-insight-view'
     'at32-new-clock-configuration'
     'at32-openocd'
     'jlink-software-and-documentation: Segger JLink software & documentation pack for Linux')
