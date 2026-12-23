@@ -1,0 +1,46 @@
+--- a/FDTD/extensions/operator_ext_conductingsheet.cpp
++++ b/FDTD/extensions/operator_ext_conductingsheet.cpp
+@@ -24,6 +24,25 @@
+ 
+ #include <set>
+ 
++// Compatibility for CSXCAD releases that do not provide
++// CSPrimitives::GetBoundBoxDimension(). This matches the upstream
++// CSXCAD implementation: count axes whose bounding box has a non-zero
++// extent.
++static int openems_GetBoundBoxDimension(CSPrimitives *prim)
++{
++	int box_dim = 0;
++	double box[6] = {0};
++	if (prim && prim->GetBoundBox(box))
++	{
++		for (int n = 0; n < 3; ++n)
++		{
++			if (box[2*n] != box[2*n+1])
++				++box_dim;
++		}
++	}
++	return box_dim;
++}
++
+ using std::cerr;
+ using std::endl;
+ 
+@@ -105,7 +124,7 @@
+ 						if (cs_sheet==NULL)
+ 							return false; //sanity check, this should never happen
+ 						// the sheet model needs a sheet in a mesh plane, not a curved or tilted one
+-						if ((cs_sheet->GetDimension()!=2) || (cs_sheet->GetBoundBoxDimension()!=2))
++						if ((cs_sheet->GetDimension()!=2) || (openems_GetBoundBoxDimension(cs_sheet)!=2))
+ 						{
+ 							notPlanar.insert(cs_sheet->GetID());
+ 							m_Op->SetVV(n,pos[0],pos[1],pos[2], 0 );
+@@ -156,7 +175,7 @@
+ 	{
+ 		CSPrimitives* prim = m_Op->GetGeometryCSX()->GetPrimitiveByID(id);
+ 		cerr << "Operator_Ext_ConductingSheet::BuildExtension: A conducting sheet primitive (ID: " << id << ") is not a sheet in a mesh plane (dimension: "
+-		     << prim->GetDimension() << ", of its bounding box: " << prim->GetBoundBoxDimension() << "), fallback to PEC!" << endl;
++		     << prim->GetDimension() << ", of its bounding box: " << openems_GetBoundBoxDimension(prim) << "), fallback to PEC!" << endl;
+ 	}
+ 	for (unsigned int id : zeroValue)
+ 		cerr << "Operator_Ext_ConductingSheet::BuildExtension: Warning: Zero conductivity or thickness in conducting sheet \"" << m_Op->GetGeometryCSX()->GetProperty(id)->GetName() << "\"... fallback to PEC!" << endl;
