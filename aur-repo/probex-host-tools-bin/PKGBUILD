@@ -16,6 +16,7 @@ depends=(
 makedepends=()
 optdepends=(
     "probex-insight: Embedded ELF Debugger Workbench (HPMicro RISC-V)"
+    "noto-fonts-cjk: Chinese UI font for probex-desktop (PROBEX_CJK_FONT fallback)"
 )
 backup=()
 options=(!debug !strip)
@@ -29,10 +30,35 @@ package() {
     cp -a "${srcdir}/${_pkgname}-x86_64/." "${pkgdir}/opt/probex-embedded/${pkgname%-bin}/"
 
     install -dm0755 "${pkgdir}/usr/bin"
-    for _bin in probex-cli probex-desktop probex-fpga-programmer \
+    for _bin in probex-cli probex-fpga-programmer \
                 probex-gdbserver probex-mcp probex-spi-programmer probexd; do
         ln -s "/opt/probex-embedded/${pkgname%-bin}/${_bin}" "${pkgdir}/usr/bin/${_bin}"
     done
+
+    # probex-desktop 默认查找 Debian 风格字体路径，Arch 的 noto-fonts-cjk 位于
+    # /usr/share/fonts/noto-cjk，需用 PROBEX_CJK_FONT 指定才能启用中文界面。
+    # 用 wrapper 同时覆盖桌面启动与命令行调用，且允许用户自定义覆盖。
+    install -Dm0755 /dev/stdin "${pkgdir}/usr/bin/probex-desktop" <<EOF
+#!/bin/sh
+if [ -z "\${PROBEX_CJK_FONT}" ] && [ -f /usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc ]; then
+    export PROBEX_CJK_FONT=/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc
+fi
+exec "/opt/probex-embedded/${pkgname%-bin}/probex-desktop" "\$@"
+EOF
+
+    install -Dm0644 /dev/stdin "${pkgdir}/usr/share/applications/probex-desktop.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ProbeX Desktop
+GenericName=ProbeX USB Probe Desktop Tool
+Comment=Desktop GUI for ProbeX USB V2.0 debug probes
+Categories=Development;Electronics;
+Icon=probex-insight
+Exec=probex-desktop
+Terminal=false
+StartupNotify=true
+EOF
 
     install -dm0755 "${pkgdir}/usr/share/licenses/${pkgname}"
     mv "${pkgdir}/opt/probex-embedded/${pkgname%-bin}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
