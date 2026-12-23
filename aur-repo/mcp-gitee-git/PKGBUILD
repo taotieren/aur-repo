@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=mcp-gitee-git
-pkgver=1.0.0.r17.g96218d1
+pkgver=1.0.1.r0.g0e1eb32
 pkgrel=1
 pkgdesc="Gitee MCP Server is a Model Context Protocol (MCP) server implementation for Gitee."
 arch=($CARCH)
