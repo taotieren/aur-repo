@@ -3,7 +3,7 @@
 pkgname=probex-insight-bin
 _tagname=0.3.2
 pkgver=${_tagname//-/_}
-pkgrel=1
+pkgrel=2
 pkgdesc="Embedded ELF Debugger Workbench (HPMicro RISC-V)"
 arch=(x86_64)
 url="https://github.com/probex-embedded/probex-insight"
