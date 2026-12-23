@@ -5,6 +5,7 @@ pre_build_script: aur_pre_build(maintainers='daskol')
 post_build: aur_post_build
 repo_depends:
   - python-tokenizers
+  - python-kernels
 update_on:
   - source: aur
     aur: python-transformers
