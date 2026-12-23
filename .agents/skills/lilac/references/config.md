@@ -10,7 +10,7 @@
 | `maintainers` | list[{github,email?}] | `[]` | 构建失败通知对象；与 `aur_pre_build(maintainers=...)` 的 AUR 白名单形参**是两回事、互不传递**（后者按 AUR 页面 Last Packager/Maintainer 校验）；可只写 `{github}`（靠 `github_token` 查公开邮箱）；**schema 必填（唯一顶层 `required`，`lilac-yaml-schema.yaml:143-144`），运行时容忍省略并回退（`load_lilac_yaml()` 默认 `[]`），但按规范应填写**；`email` 按 schema 须形如 `"Name <user@host>"`（`schema:118`；运行时亦接受纯邮箱） |
 | `update_on` | list[dict] | `[]` | 上游版本检测（source 见 §4；schema `minItems: 1`，条目 `anyOf[{required:[source], source:string}, {required:[alias], alias:string}]`（`schema:64-85`），运行时不校验；`nvchecker.py` **只遍历条目中已存在的键**，除 `to_pattern` 外空值填 `name`=pkgbase，不新增键。故 `vcs:` 留空会变成 pkgbase 破坏取数（`nvchecker_source/README.rst:10`，真实包整键省略 `- source: vcs`），布尔键如 `use_max_tag:` 留空会变真值——这两类须**整键省略**） |
 | `update_on_build` | list[{pkgbase,from_pattern?,to_pattern?}] | `[]` | 依赖包更新时连带重建（由 `build_reasons` 传递闭包生成，**不查 db，无 db 仍触发**；db 仅抑制无变化重建与填充 `on_build_vers`，详见 §4.5）；`from_pattern`/`to_pattern` 默认 None，缺一则跳过变换不报错 |
-| `repo_depends` | list[str 或 `{pkgbase: pkgname}`] | `[]` | **本仓库内**构建顺序依赖（非 Arch/AUR 依赖）；str 形式则 pkgbase=pkgname |
+| `repo_depends` | list[str 或 `{pkgbase: pkgname}`] | `[]` | **目标打包仓库内**构建顺序依赖（非 Arch/AUR 依赖）；str 形式则 pkgbase=pkgname |
 | `repo_makedepends` | list[str 或 `{pkgbase: pkgname}`] | `[]` | 与 `repo_depends` **同构**（str 或单键 `{pkgbase: pkgname}` dict，schema `minProperties/maxProperties: 1`、value string，`schema:38-63`），仅影响构建期顺序 |
 | `time_limit_hours` | float | `1` | 构建时限（仅 yaml `LilacInfo.time_limit_hours` 生效；在 lilac.py 赋值静默无效）；`< 0` 抛 ValueError（=0 合法） |
 | `staging` | bool | `false` | 是否暂存 |
@@ -26,7 +26,7 @@
 
 ### 打包目录特殊文件（`schema-docs/special-files.md:3-7`）
 全名单 5 项：`lilac.py`（打包控制脚本）、`lilac.yaml`（打包配置信息）、`PKGBUILD`（打包脚本）、`package.list`、`.gitignore`。其中 `const.SPECIAL_FILES`（`const.py:13`，`api.py` `clean_directory()` 清理保护名单）是**除 `PKGBUILD` 外的 4 项**（`package.list`/`lilac.py`/`lilac.yaml`/`.gitignore`），勿与这 5 项混淆。
-- `package.list`：split 包名无法用正则确定时每行一个包名（模板 `<pkgname-1>`、`<pkgname-2>`）。**核心作用是优先决定 `get_package_names()`→`get_built_package_files()`**（`packages.py`），进而控制 `sign_and_copy` 签名/硬链接哪些产物及 `Dependency.resolve()`；动态 split 不写它且 PKGBUILD 无 `package_<pkgbase>()` 会漏签漏拷。「防止被自动清理」只是 `SPECIAL_FILES` 的效果。
+- `package.list`：split 包名无法用正则确定时每行一个包名（模板 `<pkgname-1>`、`<pkgname-2>`）。**优先决定 `get_package_names()`→`get_built_package_files()`**（`packages.py`），进而控制 `sign_and_copy` 签名/硬链接哪些产物；动态 split 不写它且 PKGBUILD 无 `package_<pkgname>()`（`_re_package` 捕获 pkgname）会漏签漏拷。**`Dependency.resolve()` 与 `package.list` 无关**：它独立遍历 `pkgdir` 下 `.pkg.tar.xz`/`.pkg.tar.zst` 按 `pkgname` 匹配实际产物文件名。「防止被自动清理」只是 `SPECIAL_FILES` 的效果。
 - `.gitignore`：git 忽略；**不会被清理，也不会被内建 AUR 下载器覆盖**。白名单模板（只保留需跟踪文件）：`*`、`!PKGBUILD`、`!lilac.yaml`、`!lilac.py`；仅写 `*`+`!PKGBUILD` 会忽略同目录 `lilac.yaml`/`lilac.py`，需按实际补齐或仅用于纯 AUR 镜像目录。
 > **配置容错边界（重要）**：lilac 对 `lilac.yaml` **顶层**多余/拼错的键不会报错，也不会进任何 "unknown" 集合——会被原样 `setattr` 进 lilac 模块并静默忽略；但 `update_on` 无条目/缺失会进 unknown（`nvchecker.py` `if not confs: errors[name]='unknown'`），`lilac` 收为 unknown 并发 `wrong or missing update_on config` 报告。真正会在**加载期**报错的有：YAML 语法错误、钩子函数名 `getattr` 失败、`time_limit_hours < 0`、未知 alias 触发 `ALIASES[alias]` KeyError（`lilacyaml.py`）、非法 `lilac_throttle`、`update_on_build` 条目缺 `pkgbase`、`update_on` 非 dict、以及 `update_on_build` 条目含非 `{pkgbase,from_pattern,to_pattern}` 的键（解包抛 `TypeError`）；这些以**包为单位**整体落入 `errors`（该包不参与本轮构建）。另：`pkgbase` **不是 lilac.yaml 字段**，lilac 强制取包**目录名**；yaml 里写 `pkgbase` 会被静默覆盖为目录名（冗余写法）。
 
@@ -73,7 +73,7 @@
 | `_G.on_build_vers` | list[tuple[str,str]]；被依赖包（pkgbase）的（旧,新）版本，来自构建历史库 db.py；OnBuild 触发时为 db 查到的（旧,新），**db 启用且非 OnBuild 触发时填 `(new,new)`**，仅该 pkgbase 无 pkglog 记录才为 `('','')`；无 db 时为空列表 |
 > 以上三组构建参数由 `worker.py` `call_build_cmd` 拼装；`build_prefix='makepkg'` 时**三者全忽略**（`schema-docs/lilac-py-fields.md`）。`_G` 的钩子可见字段与内部 `const._G` 边界见 §2「运行时上下文对象 `_G`」。
 
-**worker 构建管线与 `may_update_pkgrel` 窗口（权威，`worker.py` `lilac_build`）**：`prepare()` → 容器内清理旧产物（`rm -f -- *.pkg.tar.xz *.pkg.tar.xz.sig *.pkg.tar.zst *.pkg.tar.zst.sig`）→ `may_update_pkgrel()` 包裹 `pre_build()` + `recv_gpg_keys` + `vcs_update()` → `check_srcinfo()`（官方 groups/replaces 冲突 + 本仓库降级校验）→ 设 `_G.built_version` → `call_build_cmd()` 沙箱构建 → `post_build()`（持 `post_build.lock`）→ `finally` 中 `post_build_always(success)`。`may_update_pkgrel()` 进入前与退出后各快照一次 pkgver/pkgrel：若 pkgver 未变且 `vercmp(f'1-{pkgrel}', f'1-{pkgrel2}') >= 0`（即 pkgrel 未增），退出时自动 `pkgrel+1`（非数字 pkgrel 重置 1）——此即「pkgrel 自动 +1」的定义处。`prepare()` 返回 str 由 worker 转 `SkipBuild(msg)`；`SkipBuild` 未由 `api.py` 导出、`lilacpy.py` 不注入，钩子内不可直接抛出（NameError→`failed`），仅靠 `prepare()` 返回 str 触发。
+**worker 构建管线与 `may_update_pkgrel` 窗口（权威，`worker.py` `lilac_build`）**：`prepare()` → 容器内清理旧产物（`rm -f -- *.pkg.tar.xz *.pkg.tar.xz.sig *.pkg.tar.zst *.pkg.tar.zst.sig`）→ `may_update_pkgrel()` 包裹 `pre_build()` + `recv_gpg_keys` + `vcs_update()` → `check_srcinfo()`（官方 groups/replaces 冲突 + 目标打包仓库降级校验）→ 设 `_G.built_version` → `call_build_cmd()` 沙箱构建 → `post_build()`（持 `post_build.lock`）→ `finally` 中 `post_build_always(success)`。`may_update_pkgrel()` 进入前与退出后各快照一次 pkgver/pkgrel：若 pkgver 未变且 `vercmp(f'1-{pkgrel}', f'1-{pkgrel2}') >= 0`（即 pkgrel 未增），退出时自动 `pkgrel+1`（非数字 pkgrel 重置 1）——此即「pkgrel 自动 +1」的定义处。`prepare()` 返回 str 由 worker 转 `SkipBuild(msg)`；`SkipBuild` 未由 `api.py` 导出、`lilacpy.py` 不注入，钩子内不可直接抛出（NameError→`failed`），仅靠 `prepare()` 返回 str 触发。
 
 ---
 
@@ -206,7 +206,7 @@
 #   provided: libssl.so
 #   strip_release: true
 ```
-> **封装关系（关键）**：`alias` 是 `alpm` 的**默认参数预封装**（`aliases.yaml` 全部为 `source: alpm`）——解析时把 `alias` 取出，再拿 `aliases.yaml` 里该名预定义好的字典（含 `source: alpm` + `alpm:` + `provided:`/`from_pattern:` 等）用 `setdefault` 回填到 `update_on` 条目（`lilacyaml.py` `parse_update_on`），故同条目**显式键可覆盖别名默认值**，并非固定等价块；别名写法更短、不会写错 `provided`/`strip_release`。特殊别名 `alpm-lilac` 另有 `dbpath`/`repo` 特殊展开（不在 `aliases.yaml`），用于本仓库自己打的包（见 §4.6）。
+> **封装关系（关键）**：`alias` 是 `alpm` 的**默认参数预封装**（`aliases.yaml` 全部为 `source: alpm`）——解析时把 `alias` 取出，再拿 `aliases.yaml` 里该名预定义好的字典（含 `source: alpm` + `alpm:` + `provided:`/`from_pattern:` 等）用 `setdefault` 回填到 `update_on` 条目（`lilacyaml.py` `parse_update_on`），故同条目**显式键可覆盖别名默认值**，并非固定等价块；别名写法更短、不会写错 `provided`/`strip_release`。特殊别名 `alpm-lilac` 另有 `dbpath`/`repo` 特殊展开（不在 `aliases.yaml`），用于目标打包仓库自己打的包（见 §4.6）。
 
 **判定表（扫 PKGBUILD 的 `depends`/`makedepends`）**
 | 场景 | 判定与操作 |
@@ -228,7 +228,7 @@ update_on:
 ```
 > **触发粒度**：归一型别名仅归一后的版本（主.次或主版本）变化触发；so 型别名在 `provided` 的 `.so` 版本（strip_release 后）变化时触发——都反映「ABI/运行时升级」而非补丁级更新。**完整目录（以 `lilac2/aliases.yaml` 为准）**：python, ruby, perl, r, lua, boost, icu, readline, clang, mediawiki, qt6-base, protobuf, jsoncpp, grpc, libssl, libcrypto, spdlog, fmt, openmpi, libgit2。**两类型**：**版本归一型**（`from_pattern`→`to_pattern` 取归一版本：python/ruby/perl/r/lua/boost/mediawiki/qt6-base 取**主.次版本** `^(\d+\.\d+)\..*`，仅 icu/readline/clang 取**主版本** `^(\d+)\..*`）vs **soname 提供型**（protobuf/jsoncpp/grpc/libssl/libcrypto/spdlog/fmt/openmpi/libgit2，用 `provided`+`strip_release` 比 `.so` 版本）。
 
-### 4.3 repo_depends / repo_makedepends（本仓库内构建顺序）
+### 4.3 repo_depends / repo_makedepends（目标打包仓库内构建顺序）
 - 作用：声明**仅目标仓库提供**、Arch/AUR 无此包的依赖，控制构建拓扑顺序；**不是 Arch/AUR 依赖**（Arch 依赖照常写在 PKGBUILD 的 depends）。
 - 写法：`- <pkg>`（pkgbase=pkgname）或 `- <pkgbase>: <pkgname>`（dict 的 value 是**包名**，不是版本）；`repo_makedepends` 只影响构建期顺序。示例 `repo_depends: [<pkg-in-this-repo>]`。
 
@@ -261,8 +261,8 @@ update_on_build:
 
 ### 4.6 多 source、split 包与别名边界（易错点）
 **多 source**：`update_on` 是 list，可同时写多个条目（如一个 git tag + 一个 submodule 的 aur 跟随）。`_G.newver`/`_G.oldver` 仅取**第一个** source 的版本（单值快捷方式）；`_G.newvers`/`_G.oldvers` 为 list，**与 `update_on` 条目顺序一一对应**——pre_build 里需逐源处理时用它，上游版本在**多个位置**需联合判断（如主程序 tag + 数据版本）时列多个 source 并以 `_G.newvers[i]` 逐源改写对应 PKGBUILD 段。
-**split 包（一个 PKGBUILD 产多个 pkgname）**：默认从 `package()` / `package_<name>()` 正则推断 pkgname；推断失败（动态/条件性 split）时建 `package.list` 每行一个包名（权威见 §1 特殊文件）——它**优先于 PKGBUILD 正则**决定 `get_package_names()`→`get_built_package_files()`（签名/硬链接产物与 `Dependency.resolve()` 均据此），不写且无 `package_<pkgbase>()` 会漏签漏拷。lilac 的包标识是 `(pkgbase, pkgname)` 二元组；`repo_depends` 的 dict 形式 `<pkgbase>: <pkgname>` 正是在 split 场景下精确指定依赖哪个产出包。
-**别名边界**：`alpm` 系列别名探测的是**官方仓库（Arch/alpm db）**版本；若依赖的是**本仓库自己打的包**，要用 `alpm-lilac`（取本仓库 alpm 数据库，见 §4.2），而非 `alpm`——这是别名选择时易混淆的一类。
+**split 包（一个 PKGBUILD 产多个 pkgname）**：默认从 `package()` / `package_<name>()` 正则推断 pkgname（`packages.py` `_re_package` 捕获 pkgname）；推断失败（动态/条件性 split）时建 `package.list` 每行一个包名（权威见 §1 特殊文件）——它**优先于 PKGBUILD 正则**决定 `get_package_names()`→`get_built_package_files()`（`sign_and_copy` 签名/硬链接产物据此），不写且无 `package_<pkgname>()` 会漏签漏拷；`Dependency.resolve()` 则独立按实际产物文件名匹配，与 `package.list` 无关（§1）。lilac 的包标识是 `(pkgbase, pkgname)` 二元组；`repo_depends` 的 dict 形式 `<pkgbase>: <pkgname>` 正是在 split 场景下精确指定依赖哪个产出包。
+**别名边界**：`alpm` 系列别名探测的是**官方仓库（Arch/alpm db）**版本；若依赖的是**目标打包仓库自己打的包**，要用 `alpm-lilac`（取目标打包仓库 alpm 数据库，见 §4.2），而非 `alpm`——这是别名选择时易混淆的一类。
 
 ### 4.7 soname 自动触发规范与 lilac 护栏（关键）
 lilac 对 soname 有**两端互补**的规范，配置 soname 触发时**两端都要做对**。`check_library_provides()`（`api.py:632`）是 **opt-in 校验函数**，全仓库仅定义、无自动调用点，worker 管线**不会自动调用它**；要启用需在包的 `post_build`/`post_build_script` 里**显式调用**（很多仓库放在共享 post_build 中统一启用）。
@@ -316,10 +316,11 @@ source=("<别名>::${url}/releases/download/v${_tagname}/<资产>_${pkgver}.<ext
 1. `_G.newver is None` 防护：`if _G.newver is None: raise RuntimeError(...)`（诊断见 §7 #1）。钩子内禁用 `raise SystemExit`/其它 `BaseException`：`worker.py` 只 `except Exception`，`SystemExit` 逃逸致结果 JSON 不落盘、主控报 `worker did not return a proper result!` 且无失败报告邮件；版本异常应用 `raise RuntimeError(...)` 等普通异常。
 2. 依赖新源码的脚本与 `updpkgsums` 合并为**单次** `run_protected(["sh", "-c", "updpkgsums && <cmd>"])`——每次 `run_protected` 是独立 bwrap 沙箱。
 3. **`makepkg` 依赖检查陷阱**：禁用**不带 `-d`** 的 `makepkg -o/--nobuild`（会做依赖检查，在 pre_build 必失败 exit 8）；改用 `makepkg -do` 或 `makepkg -od`（`-d` 跳依赖检查、`-o` 解压；`vcs_update()` 即跑 `makepkg -od`，对非 VCS 源同样下载）。git 源用 `updpkgsums` 会检出源码；`vcs_update()` 由 worker 在 `pre_build()` 后固定再调用一次；`updpkgsums`/`makepkg -g` 对 git 源也会检出源码，并非「只下载不解压」。故 `pre_build: vcs_update` 也可下载 tarball 等非 VCS 源（同 §1）。
-4. `cmd` source 的工作目录是 **lilac 仓库根**（不是包目录），脚本路径需带包名前缀。
+4. `cmd` source 的工作目录是 **目标打包仓库根（`REPO.repodir`，不是包目录）**，脚本路径需带包名前缀。
 5. 动态 URL 用 `edit_file` + `re.sub` 重写含 `::` 的 source 行，保留 `<别名>::` 前缀只替换 URL 部分。
-6. **`srcdir ≠ ./src`**：lilac 设 `BUILDDIR` 时 srcdir 为 `$BUILDDIR/$pkgbase/src`（makepkg:1295），辅助脚本只找 `./src` 会找不到文件，须按同规则计算或可搜索。
-**配方 4：上游版本与 PKGBUILD 所需形态不同时的映射**：映射方向取决于 PKGBUILD 派生关系——若 `pkgver` 由 `_tagname` 派生（如 `pkgver=${_tagname//./}`），则改 `_tagname` 即可，`pkgver` 与 source URL 自动派生；示例仅演示机制，勿照搬覆写 `pkgver`。内联 `*_script` 可 `import re` 等标准库；`edit_file` 中用 `re.fullmatch` 抽取并映射版本，同时 `elif line.startswith('pkgrel=')` 重置 `pkgrel=1`：
+6. **`srcdir ≠ ./src`**：lilac 设 `BUILDDIR` 时 srcdir 为 `$BUILDDIR/$pkgbase/src`，辅助脚本只找 `./src` 会找不到文件，须按同规则计算或可搜索。
+**配方 4：上游版本与 PKGBUILD 所需形态不同时的映射**：内联 `*_script` 可 `import re` 等标准库，`edit_file` 中用 `re.fullmatch` 抽取并映射版本；按 PKGBUILD 派生关系分两种情形：
+**情形①：直接覆写 `pkgver=`**（PKGBUILD 直接写 `pkgver=`、不依赖 `_tagname` 派生时用，同时 `elif line.startswith('pkgrel=')` 重置 `pkgrel=1`）：
 ```yaml
 pre_build_script: |
   import re
@@ -335,6 +336,7 @@ pre_build_script: |
     print(line)
   run_protected(["updpkgsums"])
 ```
+- **情形②：`pkgver` 由 `_tagname` 派生**（如 `pkgver=${_tagname//./}`）：改用配方 1 的 `edit_file` 改 `_tagname` + 重置 `pkgrel=1`，**不覆写 `pkgver=`**（`pkgver` 与 source URL 自动派生）。
 - **regex 捕获组必须保留版本排序语义**：如 `[a-z]` 后缀不可丢，否则 `pkg_resources.parse_version` 将纯数字版本判大于带字母后缀的同前缀版本，映射后触发降级拒绝（§7 #2、#4）。
 **配方 5：动态生成 PKGBUILD 后的依赖存在性核验**
 - 生成后用 `makepkg --printsrcinfo` 提取 `depends`/`optdepends`/`makedepends`，批量查官方 `pacman -Si <p>` 与 AUR RPC：`curl -sS 'https://aur.archlinux.org/rpc/?v=5&type=info&arg=<p>' | jq .resultcount`（为 0 即不存在）。注意 Arch 真名可能含下划线，拿不准用 `pacman -Qo` 查证，勿凭 PyPI 名硬套。
@@ -355,16 +357,16 @@ lilac.yaml 是**包级**；以下在 **`~/.lilac/config.toml`**（`lilac2/tools.
 - `disable_local_worker`（禁用本地 worker，仅用远程）、`[lilac] git_push`（调度结束后是否 `git_push()` 同步仓库）、`[lilac] send_email`（是否实际发送构建邮件，`false` 则 `sendmail` 直接返回）。
 - `postbuild`（[misc] 段）：**每包**构建结束后执行的命令列表，环境变量注入 `PKGBASE`/`RESULT`/`VERSION`/`PACKAGE_FILES`（命令异常只记录日志）。`postrun`（[misc] 段）：每轮调度结束后执行的命令（如 `upload-packages` 上传产物到外部服务器）；`[misc] prerun`/`postrun` 是**本地 argv 列表**（`subprocess.check_call`），`prerun` 在 `git_reset_hard`/`git_pull` 之前。
 - **产物收尾**：lilac 只做 `sign_and_copy`（gpg `--detach-sign` + 硬链接）进仓库目录，**不更新 pacman 仓库 db**（`docs/setup.rst`：用外部 `archrepo2`，或 `postrun` 上传到另一台服务器跑 `archrepo2` + HTTP）。
-- **必需配置段**：`[repository]`（`name`/`email`/`repodir` 直接索引）、`[lilac] name`/`email`/`master`/`send_email`、`[nvchecker]`、`[misc]`、`[smtp]`、`rebuild_failed_pkgs`；缺段/缺键启动期 KeyError（`rebuild_failed_pkgs` 与 `git_push` 在收尾期访问，见上）。
+- **必需配置段**：`[repository]`（`name`/`email`/`repodir` 直接索引）、`[lilac] name`/`email`/`master`/`send_email`/`git_push`、`[nvchecker]`、`[misc]`、`[smtp]`、`rebuild_failed_pkgs`；缺段/缺键启动期 KeyError（`rebuild_failed_pkgs` 与 `[lilac] git_push` 在收尾期访问，见上）。
 - **远程 worker**：`[[remoteworker]]` 需 `enabled=true` 才纳入，且**排在 local 之前**；`name`/`host`/`repodir` 三键必需：`name` 兼作 git remote 名、`host` 为 SSH 目标、`repodir` 为远端库路径；`[[remoteworker]] prerun`/`postrun` 是远端 shell **字符串**（`ssh -T <host> <cmd>`），与 `[misc]` 的本地 argv 列表在类型与执行端均不同。远端 worker 进程独立读**本机** `~/.lilac/config.toml`（`remote/worker.py` `read_config()`）与 `[envvars]`（`os.environ.update`），否则启动即 FileNotFoundError；`[envvars]` 与 `~/.lilac/gnupg` 不自动同步到远端，需各自部署。依赖产物与构建产物靠 **rsync 双向同步**：`sync_depended_packages` 将依赖包推到 `<host>:<repodir>`，`fetch_files` 将 `*.pkg.tar.zst/xz` 从远端 rsync 回本地——「远端缺依赖包 / 产物未回传」按此排障。
 **顶层调度与日志**（`lilac`）
-- **调度防护与收尾**：分支守卫（非 `master`/`main` 中止）；单实例锁 `~/.lilac/.lock`；顶层未捕获异常邮件发 **`[lilac] master`（`config['lilac']['master']`）而非包维护者**（仅覆盖 `main()`，`setup` 失败/Ctrl-C 无邮件且退出码 0）；`finally` 无条件执行 `finish_batch` / 写 `D['failed']` / `nvtake` / `git_reset_hard`，`git_push` 与 `postrun` 按配置执行。
+- **调度防护与收尾**：分支守卫（非 `master`/`main` 中止）；单实例锁 `~/.lilac/.lock`；顶层未捕获异常邮件发 **`[lilac] master`（`config['lilac']['master']`）而非包维护者**（该邮件仅覆盖 `main()` 捕获的异常；`setup` 失败或 `start_build` 之外的 Ctrl-C 不在此列，退出码非 0）；`finally` 无条件执行 `finish_batch` / 写 `D['failed']` / `nvtake` / `git_reset_hard`，`git_push` 与 `postrun` 按配置执行。
 - **日志位置与启动边界**（`setup()`）：建 `~/.lilac/log/<时间戳>/lilac-main.log`（重定向 stdout/stderr）、`~/.lilac/build.log` 与 `~/.lilac/build-log.json`（structlog JSON）；未设 `MAKEFLAGS` 时自动 `-j<CPU>`；`prctl.set_child_subreaper(1)`；取 `~/.lilac/.lock` 后 `chdir(REPO.repodir)`。
 - **命令行模式 nvdata 覆盖与跳过**：`pkgs_from_args` 非空时 `care_pkgs` 仅含点名包、`DEPMAP[pkg]`、`UpdatedFailed`/`UpdatedPkgrel`，nvchecker 只检这些包；OnBuild 闭包引入但不在 `nvdata` 的包打 `X not in nvdata, skipping` 并 `buildsorter.done()`、回退 `current_task_count`。
 - **防过载与饥饿单包启动**：`overloaded` 时 `futures_wait` 以 60s 超时重试；`starving`（无运行中任务）且正常挑选为空时，仅在 `workermans[0]` 按「优先级＋上次内存（无记录按 10GiB）」排序启 1 包——解释「并发>1 却只跑 1 个 / 每 60s 停顿」。
-- **构建优先级**：`UpdatedPkgrel`/手动（`manual`）`NvChecker`=0、nvchecker 变化=1、`UpdatedFailed`=2、其余=3；`Depended` 沿 `revdepmap` 继承下游优先级并 `rs.extend` 下游原因。**nonexistent-deps 邮件**：逐包 `send_error_report` 给维护者发「lilac.yaml 指定了不存在的依赖」并列直接/间接缺失项，**不中止本轮**（见 §7 #5）。
+- **构建优先级**（`buildreason_priority`，数值越小越先）：`UpdatedPkgrel`=0；`NvChecker` 含 `manual` source=0；`NvChecker` 仅当 `len(r.items) > 1 or r.items[0][0] > 0`（多 source 或非首项 rebuild）时=1，**首项单 source 普通 `NvChecker` 落到 `return 3`**；`UpdatedFailed`=2；`Depended` 沿 `revdepmap` 继承 `building_priority(revdepmap, r.depender)`；其余=3（`building_priority` 对包自身及 `revdepmap` 传递闭包的构建原因取 `min`）。**nonexistent-deps 邮件**：逐包 `send_error_report` 给维护者发「lilac.yaml 指定了不存在的依赖」并列直接/间接缺失项，**不中止本轮**（见 §7 #5）。
 - **首次运行与落盘边界**：无 `D['last_commit']` 时用 `EMPTY_COMMIT`（空树）使全仓视为 changed；`finally` 记 `git_last_commit()`；`failed_info` 仅持久化有 `nvdata` 的失败包并删成功/已移除包；`lilac2.db` ImportError 时降级 `db.USE=False`。
-**部署与运维前置速查**（基于 docs/setup.rst、cleanup.rst、alarm.rst）
+**部署与运维前置速查**（基于 docs/setup.rst、cleanup.rst、alarm.rst；以下为上游 `docs/` 的部署示例，按实际环境调整）
 - **运行环境**：完整 Arch（非 Docker/异发行版），`lilac-git` + `devtools-archlinuxcn`（规避 `--keep-unit` MR197）、`python-psycopg2`、Python≥3.13；PostgreSQL 需 `initdb --locale en_US.UTF-8` + `createuser/createdb -O lilac lilac`。
 - **用户/权限**：`useradd -m -g pkg lilac`；sudoers 需 `Defaults env_keep += "PACKAGER MAKEFLAGS GNUPGHOME BUILDTOOL LOGDEST"` 与 `%pkg ALL= NOPASSWD: /usr/bin/build-cleaner, /usr/bin/extra-x86_64-build, /usr/bin/multilib-build`（自定义 `build_prefix` 缺对应条目会直接构建失败）。
 - **GPG**：构建用户生成无口令 key，`GNUPGHOME=~/.lilac/gnupg`（`const.py:11`），用于 loopback 签名与 `recv_gpg_keys` 收 `validpgpkeys`。**常驻与调度**：cron/systemd.timer + `loginctl enable-linger`（worker 经 `systemd-run --user` 依赖 `/run/user/$UID/bus`，`systemd.py`）；用 `machinectl shell lilac@` 而非 su/sudo。
@@ -386,13 +388,13 @@ lilac.yaml 是**包级**；以下在 **`~/.lilac/config.toml`**（`lilac2/tools.
 | `pre_build` 与 `pre_build_script` 同时写 | 不报错，但优先级取决于 YAML 键顺序（后遍历者覆盖前者，见 §1），非固定胜出 | 二选一，避免混淆 |
 | 取数规则产出版本 ≤ 仓库现有 | 构建前降级检查拒绝 | 修正 tag 策略/prefix 保证单调递增 |
 | PKGBUILD groups/replaces 命中官方包 | 构建前冲突检查拒绝 | 与官方协商或改名 |
-| `repo_depends` 名非本仓库包 | 构建顺序/触发失败 | 只列本仓库提供的包 |
+| `repo_depends` 名非目标打包仓库包 | 构建顺序/触发失败 | 只列目标打包仓库提供的包 |
 | `aur_pre_build` 白名单实参与实际 AUR 打包者不符 / 命中 `AUR_BLACKLIST` | `aur_pre_build` 校验失败（构建前，下载 AUR 文件前） | 按 AUR 页面 Last Packager 校验；若为 `'lilac'`（已被接管）则改取 Maintainer 栏，且不在 `AUR_BLACKLIST`（见 §2）；黑名单命中非配置可修，需换维护者/包名 |
 | 可自动检测版本却用 `manual` | 版本永不自动更新，须人工改所填版本号 | 优先自动 source；仅上游无取数手段才用 `manual` |
 | VCS 包误加 `use_max_tag` 或误以为必须 | 版本语义变化 | 默认 `1.<count+1>.<rev>` 协议版本即可，要语义版本再加（仅 git 支持，返回 tag 列表） |
 | 依赖 soname/ABI 破坏事务 / 下游漏加 `alias` | — | **见 §7 #9**（权威）；别名目录与触发见 §4.2、§4.7 |
 | 提供方写未版本化 `provides: libfoo.so` | — | **见 §7 #10b**（权威）；规则见 §4.7 |
-| `optdepends` 含 `[]`、模板变量不展开 / 依赖不存在 | — | **见 §7 #14、#15**（权威）；配方见 §4.8「动态生成 PKGBUILD 后的依赖存在性核验」配方 |
+| `optdepends` 含 `[]`、模板变量不展开 / 依赖不存在 | — | **见 §7 #14、#15**（权威）；配方见 §4.8 配方 5 |
 
 ---
 
@@ -403,8 +405,8 @@ lilac.yaml 是**包级**；以下在 **`~/.lilac/config.toml`**（`lilac2/tools.
 | 1 | 版本探查 | nvchecker 取数失败 / 无新版本 | token 失效、源 404、正则不匹配 | 查 `update_on` 配置与 keyfile；`lilac <pkg>` 重探查；若 `_G.newver is None`：先核对服务器实际 yaml + 复现 nvchecker 配置 + `pre_build` 加 None 防护（§4.8 配方 3） |
 | 2 | 版本探查 | 版本非单调递增（降级） | tag 策略产版本 ≤ 仓库现有 | 修正 `prefix`/`use_max_tag`；必要时 `updpkgsums` |
 | 3 | 构建前 | 重建被跳过（无需重建） | 依赖未变 / alias 未声明 | 确认是否真需重建；缺失则补 `alias`/`update_on_build` |
-| 4 | 构建前 | 官方 groups/replaces 冲突 + 本仓库降级 | srcinfo `groups =` 命中 `_official_groups`、`replaces =` 命中 `_official_packages`，或 pkgname 版本 ≤ 本仓库现有（`pkgbuild.check_srcinfo`；不查重名或 provides 冲突） | 改名或与官方协商，或修正 tag 策略保证版本递增 |
-| 5 | 构建前 | 依赖环 / 依赖不存在 | `repo_depends` 指向本仓库不存在的包 | 修正 `repo_depends`/`repo_makedepends`；会逐包发 `nonexistent-deps` 邮件给维护者（列直接/间接缺失项）但**不中止本轮**（§5） |
+| 4 | 构建前 | 官方 groups/replaces 冲突 + 目标打包仓库降级 | srcinfo `groups =` 命中 `_official_groups`、`replaces =` 命中 `_official_packages`，或 pkgname 版本 ≤ 目标打包仓库现有（`pkgbuild.check_srcinfo`；不查重名或 provides 冲突） | 改名或与官方协商，或修正 tag 策略保证版本递增 |
+| 5 | 构建前 | 依赖环 / 依赖不存在 | `repo_depends` 指向目标打包仓库不存在的包 | 修正 `repo_depends`/`repo_makedepends`；会逐包发 `nonexistent-deps` 邮件给维护者（列直接/间接缺失项）但**不中止本轮**（§5） |
 | 6 | 构建前 | 触发原因判定异常 | `_G` 上下文未填充或 source 配置错 | 检查 `update_on` 与钩子取 `_G` 方式 |
 | 7 | 构建中 | 超时（time_limit） | 构建超 `time_limit_hours` | 调大时限或优化构建 |
 | 8 | 构建中 | 构建失败 | PKGBUILD 错、patch 失败、编译错 | 本地 `single_main` 复现；改 PKGBUILD/钩子 |
@@ -414,8 +416,8 @@ lilac.yaml 是**包级**；以下在 **`~/.lilac/config.toml`**（`lilac2/tools.
 | 11 | 构建前 | `aur_pre_build` 校验失败（maintainers 白名单不符 / 命中 `AUR_BLACKLIST`） | `aur_pre_build` 内、下载 AUR 文件前校验页面解析出的 `who`：`maintainers` 白名单不符或命中硬编码 `AUR_BLACKLIST` | 按 AUR 页面 Last Packager 校验；若 Last Packager 为 `'lilac'`（已被接管）则改取 Maintainer 栏，且不在 `AUR_BLACKLIST`（§2）；黑名单命中非配置可修（改 `maintainers` 白名单无法绕过），需换维护者/包名 |
 | 12 | 全周期 | 限频（throttle）抑制触发 | `lilac_throttle` 周期内**照常检查**但该 source 不加入触发原因（非漏检） | 确认是否真需立即重建；必要时移除/缩短 `lilac_throttle` |
 | 13 | 构建后 | 包构建成功但仓库没更新 | lilac 只产出并签名包目录，**不更新 pacman 仓库 db**（repo-add 由外部 `archrepo2`/`postrun` 处理） | 检查上传/`archrepo2` 链路、staging 目录是否已 promote、硬链接目标目录 |
-| 14 | 构建前 | 动态生成 PKGBUILD 的 `optdepends` 报非法字符 `[]` | pyproject extra 标记 `[...]` 未剥离 | 剥离 `[...]`（§4.8「动态生成 PKGBUILD 后的依赖存在性核验」配方） |
-| 15 | 构建前 | 生成模板变量不展开 / 依赖不存在 | 单引号致 `${pkgbase}` 不展开、meta 依赖加了版本锁、PyPI 名 ≠ Arch 真名 | 变量一律双引号、meta 依赖勿加版本锁；用 `makepkg --printsrcinfo` + `pacman -Si`/AUR RPC/`pacman -Qo` 核验（§4.8「动态生成 PKGBUILD 后的依赖存在性核验」配方） |
+| 14 | 构建前 | 动态生成 PKGBUILD 的 `optdepends` 报非法字符 `[]` | pyproject extra 标记 `[...]` 未剥离 | 剥离 `[...]`（§4.8 配方 5） |
+| 15 | 构建前 | 生成模板变量不展开 / 依赖不存在 | 单引号致 `${pkgbase}` 不展开、meta 依赖加了版本锁、PyPI 名 ≠ Arch 真名 | 变量一律双引号、meta 依赖勿加版本锁；用 `makepkg --printsrcinfo` + `pacman -Si`/AUR RPC/`pacman -Qo` 核验（§4.8 配方 5） |
 | 16 | 构建前 | 依赖本批/此前失败（dependency-issue-failed / -this-batch） | 本批缺依赖产物，按 e.deps==faileddeps 分本批失败与此前失败 | 先修失败依赖包再重建本包 |
 | 17 | 构建前 | 维护者信息/github 邮箱错误（maintainers-error、github-token-not-set/github-email-error/github-email-private/unsupported-maintainer-info） | 未配 github_token、邮箱不公开、条目格式非法（发信给 git 维护者） | 配置 github_token、公开邮箱或改写 {github,email} / 修正条目格式（§1 maintainers 解析链） |
 | 18 | 构建前 | lilac.yaml 加载错误（lilac-yaml-loadding-error） | YAML 语法/钩子函数名 getattr/字段类型等加载期异常，该包整包不入本轮构建（§1 容错边界） | 按 §1 加载期报错清单修正 PKGBUILD/lilac.yaml |
@@ -424,13 +426,14 @@ lilac.yaml 是**包级**；以下在 **`~/.lilac/config.toml`**（`lilac2/tools.
 
 ### #1 诊断骨架（版本探查 / `_G.newver is None`）
 - **先 `git status`/`cat` 核对服务器实际 lilac.yaml**（本地未跟踪或 remote 不同步时，本地与服务器**不是同一份**，勿改错文件）。
-- 复现 nvchecker 配置：调用 `lilac2/nvchecker.py` 的 `_gen_config_from_lilacinfos(infos)` 生成 `~/.lilac/nvchecker.toml`（含 `__config__` 的 oldver/newver 路径），配合 keyfile 单独跑 `nvchecker -c ~/.lilac/nvchecker.toml --keyfile ~/.lilac/nvchecker_keyfile.toml` 观察每源事件。对照表：
+- 复现 nvchecker 配置：从 `load_managed_lilacinfos(<目标打包仓库目录>)` 得 `infos`，调 `_gen_config_from_lilacinfos(infos)` 仅得三元组 `(newconfig, counts, errors)`（**不写文件、不加 `__config__`**）；手动补 `__config__`（`oldver`=`~/.lilac/oldver`、`newver`=`~/.lilac/newver`）写成 TOML，再以 `cwd=<目标打包仓库目录>`、`PYTHONPATH=<lilac 源码根>` 跑 `nvchecker -c <生成的 toml> --keyfile ~/.lilac/nvchecker_keyfile.toml` 观察每源事件（写 `~/.lilac/nvchecker.toml`、`--keyfile`、`PYTHONPATH` 与 `cwd` 实由 `packages_need_update` 完成）。对照表：
+
 | 现象 | 判别 | 处置 |
 |---|---|---|
 | `'NoneType' object has no attribute 'items'` | `~/.lilac/oldver` 损坏（非合法 TOML） | 备份并清空/修复 `~/.lilac/oldver` |
 | 空 `<source>:` 值 | `_gen_config_from_lilacinfos` 将已存在的空值键填为 `pkgbase`，退化成包名查上游→404→`_G.newver is None` | 显式填写上游仓库名/包名；`vcs:`/`use_max_tag:` 等须整键省略（§1） |
 | `update_on` 空条目（非 dict） | `errors[name]='not array of dicts'`，加载/生成阶段 AttributeError | 补完整 dict 条目 |
-| `update_info` 首条 `oldver` 也为 None | 该源**从未成功判别**过版本（非临时取数失败） | 核查 source 配置/keyfile/上游取数，先手动跑通 nvchecker 再重建 |
+| `nvdata` 首条为 `(None, None)` | 本轮无 updated/up-to-date 事件即填 `(None, None)`，临时失败同样如此，须结合 nvchecker 日志判别 | 核查 source 配置/keyfile/上游取数，先手动跑通 nvchecker 再重建 |
 > 扩展阅读：`lilac2/l10n/*/mail.ftl`（`zh_CN`/`en`）是失败邮件模板的权威源；排查时以实际邮件「类型字段」为准，不在本表逐字对照。
 
 ---
