@@ -3,7 +3,7 @@
 pkgname=probex-host-tools-bin
 _tagname=0.2.5
 pkgver=${_tagname//-/_}
-pkgrel=3
+pkgrel=4
 pkgdesc="Rust host tools for ProbeX USB probes - Desktop, CLI, GDB server, MCP server and shared debug runtime"
 arch=(x86_64)
 url="https://github.com/probex-embedded/probex-host-tools"
