@@ -1,9 +1,9 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=probex-host-tools-bin
-_tagname=0.2.5
+_tagname=0.2.6
 pkgver=${_tagname//-/_}
-pkgrel=4
+pkgrel=1
 pkgdesc="Rust host tools for ProbeX USB probes - Desktop, CLI, GDB server, MCP server and shared debug runtime"
 arch=(x86_64)
 url="https://github.com/probex-embedded/probex-host-tools"
@@ -23,7 +23,7 @@ options=(!debug !strip)
 install=
 _pkgname=probex-host-tools-linux
 source=("${_pkgname}-x86_64_${pkgver}.tar.gz::${url}/releases/download/v${pkgver}/${_pkgname}-x86_64.tar.gz")
-sha256sums=('1a45191be204fb86e6606f7a9b4fbafb3eb2d2eb4dd4a37a7d92458c3c5ea8f8')
+sha256sums=('567e3fa213da4fe18e6de0936402a9ddcc9506b96b03ec2080da0166514f19ac')
 
 package() {
     install -dm0755 "${pkgdir}/opt/probex-embedded/${pkgname%-bin}"
