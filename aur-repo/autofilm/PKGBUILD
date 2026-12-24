@@ -3,7 +3,7 @@
 pkgname=autofilm
 _tagname=4.0.1
 pkgver="${_tagname//-/+}"
-pkgrel=0
+pkgrel=1
 pkgdesc="A small project to provide Strm direct-link playback for Emby and Jellyfin servers, recommended for use with MediaWarp."
 arch=($CARCH)
 url="https://github.com/zian-yan/AutoFilm"
