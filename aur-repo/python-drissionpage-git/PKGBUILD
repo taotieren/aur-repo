@@ -3,8 +3,8 @@
 pkgname=python-drissionpage-git
 _name=${pkgname%-git}
 _name=${_name#python-}
-pkgver=4.1.1.2.r122.g9bbf7bd
-pkgrel=2
+pkgver=4.1.1.2.r123.gd459746
+pkgrel=1
 pkgdesc="Python based web automation tool. It can control the browser and send and receive data packets"
 provides=(${pkgname%-git})
 conflicts=(${pkgname%-git})
