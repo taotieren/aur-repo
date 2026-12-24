@@ -81,4 +81,20 @@ EOF
 SUBSYSTEM=="usb", ATTR{idVendor}=="34b7", ATTR{idProduct}=="8003", MODE="0666", GROUP="uucp", TAG+="uaccess"
 SUBSYSTEM=="usb", ATTR{idVendor}=="34b7", ATTR{idProduct}=="e001", MODE="0666", GROUP="uucp", TAG+="uaccess"
 EOF
+
+    install -Dm0644 /dev/stdin "${pkgdir}/usr/lib/systemd/user/probexd.service" <<EOF
+[Unit]
+Description=ProbeX Shared Debug Daemon
+Documentation=https://github.com/probex-embedded/probex-host-tools/blob/main/docs/Linux-Daemon.md
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/probexd
+KillSignal=SIGTERM
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=default.target
+EOF
 }
