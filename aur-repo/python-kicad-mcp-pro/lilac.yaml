@@ -14,8 +14,7 @@ update_on:
   - source: github
     github: oaslananka/kicad-mcp-pro
     use_max_tag: true
-    # use_latest_release: true
-    include_regex: '(?i)(-mcp-gui|gui).*'
-    exclude_regex: "(?i)(mcp-npm|mcp-server|npm|server).*"
-    prefix: kicad-mcp-gui-v
+    # 上游已改 tag 前缀为 mcp-server-v；include_regex 作用于带前缀原始 tag，prefix 随后去前缀
+    include_regex: '^mcp-server-v[\d.]+$'
+    prefix: mcp-server-v
   - alias: python
