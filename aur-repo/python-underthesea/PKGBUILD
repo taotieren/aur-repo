@@ -3,8 +3,8 @@
 pkgbase=python-underthesea
 pkgname=python-underthesea
 _name=${pkgname#python-}
-pkgver=9.5.0
-pkgrel=2
+pkgver=9.6.0
+pkgrel=1
 epoch=
 pkgdesc="Vietnamese NLP Toolkit"
 arch=('any')
@@ -63,7 +63,7 @@ optdepends=()
 options=('!strip' '!debug')
 source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 noextract=()
-sha256sums=('ad6261e9fa5a26f6314ec283513260f82ac227844a2811c520ee62b6d967a4f4')
+sha256sums=('3500dd8f93e4c399df709849826b7e4e7d9971d31be84b34dc21ec37a3955273')
 
 build() {
     cd "${srcdir}/${_name}-${pkgver}"
