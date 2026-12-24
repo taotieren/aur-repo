@@ -1,0 +1,79 @@
+--- a/FDTD/operator.cpp
++++ b/FDTD/operator.cpp
+@@ -37,6 +37,25 @@
+ #include "tools/vtk_file_writer.h"
+ #include "surface_snap.h"
+ #include "CSPropMetal.h"
++
++#include <type_traits>
++#include <utility>
++
++// Compatibility for CSXCAD releases without CSPropMetal::GetSeamless().
++template <typename T, typename = void>
++struct openems_has_GetSeamless : std::false_type {};
++template <typename T>
++struct openems_has_GetSeamless<T, std::void_t<decltype(
++    std::declval<const T&>().GetSeamless(false))>> : std::true_type {};
++
++template <typename M = CSPropMetal>
++static bool openems_GetSeamless(M* metal, bool solverDefault)
++{
++  if constexpr (openems_has_GetSeamless<M>::value)
++    return metal->GetSeamless(solverDefault);
++  else
++    return false;
++}
+ #include "fparser.hh"
+ #include "extensions/operator_ext_excitation.h"
+ 
+@@ -2525,10 +2544,10 @@
+ 			continue;
+ 		if (metal->GetType()==CSProperties::METAL)
+ 		{
+-			if (metal->GetSeamless(m_SeamlessMetal))
++			if (openems_GetSeamless(metal, m_SeamlessMetal))
+ 				seamless.push_back(metal);
+ 		}
+-		else if (metal->GetSeamless())
++		else if (openems_GetSeamless(metal, false))
+ 			cerr << "Operator::CalcPEC: Warning: seamless is not supported for the conducting sheet \"" << metal->GetName() << "\", it is meshed by its edges" << endl;
+ 	}
+ 	if (!seamless.empty() && (m_MeshType!=CARTESIAN))
+--- a/FDTD/surface_snap.cpp
++++ b/FDTD/surface_snap.cpp
+@@ -32,6 +32,26 @@
+ #include <iostream>
+ #include <limits>
+ #include <unordered_map>
++#include <type_traits>
++#include <utility>
++
++// Compatibility for CSXCAD releases without CSPrimitives::GetTriangles().
++template <typename T, typename = void>
++struct openems_has_GetTriangles : std::false_type {};
++template <typename T>
++struct openems_has_GetTriangles<T, std::void_t<decltype(
++    std::declval<T&>().GetTriangles(std::declval<std::vector<double>&>(),
++    std::declval<std::vector<unsigned int>&>(), 0.0))>> : std::true_type {};
++
++template <typename P = CSPrimitives>
++static bool openems_GetTriangles(P* p, std::vector<double>& V,
++                                 std::vector<unsigned int>& T, double tol)
++{
++  if constexpr (openems_has_GetTriangles<P>::value)
++    return p->GetTriangles(V, T, tol);
++  else
++    return false;
++}
+ 
+ using namespace ExactPredicates;
+ 
+@@ -136,7 +156,7 @@
+ 		{
+ 			V.clear();
+ 			T.clear();
+-			if (p->GetTriangles(V, T, hmin/10))
++			if (openems_GetTriangles(p, V, T, hmin/10))
+ 			{
+ 				AddCrossable(V, T);
+ 				m_NumTriangles += T.size()/3;
