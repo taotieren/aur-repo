@@ -20,7 +20,7 @@ post_build_script: |
 #   -
 update_on:
   - source: github
-    github: Akimio521/AutoFilm
+    github: zian-yan/AutoFilm
     use_max_tag: true
     prefix: v
 # use_latest_release: true
