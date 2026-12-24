@@ -3,7 +3,7 @@
 pkgname=autofilm
 _tagname=4.0.1
 pkgver="${_tagname//-/+}"
-pkgrel=1
+pkgrel=0
 pkgdesc="A small project to provide Strm direct-link playback for Emby and Jellyfin servers, recommended for use with MediaWarp."
 arch=($CARCH)
 url="https://github.com/zian-yan/AutoFilm"
@@ -32,7 +32,7 @@ source=(
     "${pkgname}.service"
 )
 sha256sums=('cd2aaf310fdb8b2c6e83fb207d8cd1da5afb0ace369a5a2ab2ed61eadc89ec22'
-            '17a27a4544f1b7db4a14c971425ae2be9c48db57e8410513e5df187070ebe7f3')
+            'c11956132e0b6d715eaeb24e732a0634779ef24b5ed409de21afdbc05df9e508')
 
 prepare() {
     git -C "${srcdir}/${pkgname}" clean -dfx
