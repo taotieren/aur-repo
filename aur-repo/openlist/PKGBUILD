@@ -14,7 +14,7 @@ provides=(${pkgname})
 conflicts=(${pkgname})
 backup=('etc/openlist/config.json')
 optdepends=('aria2: download by aria2.')
-source=("$pkgname::git+https://github.com/OpenListTeam/OpenList.git#tag=v${pkgver}"
+source=("$pkgname::git+$url.git#tag=v${pkgver}"
     "config.json"
     "openlist.service"
     "openlist.sysusers"
