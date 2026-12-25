@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=ectool-rs-git
-pkgver=0.3.2.r0.g80623c5
+pkgver=0.3.3.r0.g09d5fa7
 pkgrel=1
 pkgdesc="Reusable flashing and UniLog tools for EigenComm cellular chips"
 arch=($CARCH)
