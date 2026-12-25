@@ -8,7 +8,7 @@ post_build_script: |
   update_aur_repo()
 update_on:
   - source: github
-    github: Akimio521/MediaWarp
+    github: zian-yan/MediaWarp
     use_max_tag: true
     prefix: v
 
