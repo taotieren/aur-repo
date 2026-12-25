@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=ironplc
-pkgver=0.263.0
+pkgver=0.264.0
 pkgrel=1
 pkgdesc="Prototype Rust-based SoftPLC"
 arch=($CARCH)
@@ -24,7 +24,7 @@ backup=()
 options=(!lto !debug)
 install=
 source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
-sha256sums=('8c6e63c887d6b726e04ace5ad1b48063bf3893859e4b330b624dd7e3745faafa')
+sha256sums=('6754a9b12cbaf86ac76abb821d84d556a342f66779ecd853ba333c1625335b3c')
 
 prepare() {
     git -C "${srcdir}/${pkgname}" clean -dfx
