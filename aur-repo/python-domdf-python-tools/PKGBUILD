@@ -2,7 +2,7 @@
 
 pkgname=python-domdf-python-tools
 _name=${pkgname#python-}
-pkgver=3.11.0
+pkgver=3.11.1
 pkgrel=1
 pkgdesc='Helpful functions for Python'
 arch=(any)
@@ -24,7 +24,7 @@ makedepends=(
   python-hatch-requirements-txt
 )
 source=("$_name::git+https://github.com/domdfcoding/domdf_python_tools#tag=v$pkgver")
-sha512sums=('c540a3dfd18297f74896d152bce737848bc99f1606884746fa864d8409dcf26783577563f5583c4ede5290e3e89a644f45de3800f100c0b62791e99125fabd7b')
+sha512sums=('2d41b3c02bbfe57a3f68287aae7d575df740cf88915e242ded718d1c04381328c439aa239d27de9141ba2efb842a98dc6272c0fa46f38a3960852b2652dabd8f')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
