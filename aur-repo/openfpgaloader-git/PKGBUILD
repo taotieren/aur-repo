@@ -3,7 +3,7 @@
 # Contributor: Filipe Laíns (FFY00) <lains@archlinux.org>
 
 pkgname=openfpgaloader-git
-pkgver=1.2.0.r102.g1855aa5
+pkgver=1.2.0.r104.g892dc72
 pkgrel=1
 pkgdesc="Universal utility for programming FPGA"
 arch=($CARCH)
