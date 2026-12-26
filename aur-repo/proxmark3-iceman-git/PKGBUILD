@@ -2,8 +2,8 @@
 # Contributor: edward-p <edward At edward-p Dot xyz>
 
 pkgname=proxmark3-iceman-git
-pkgver=4.23346.r2324.g0ca4a04
-pkgrel=2
+pkgver=4.23346.r2350.g7031d31
+pkgrel=1
 pkgdesc='RRG / Iceman repo - Proxmark3 RDV4.0 and other Proxmark3 platforms.'
 arch=('x86_64')
 url='https://github.com/RfidResearchGroup/proxmark3'
