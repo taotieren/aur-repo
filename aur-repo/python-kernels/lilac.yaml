@@ -9,6 +9,7 @@ post_build: aur_post_build
 repo_depends:
   - python-apache-tvm-ffi
   - python-mktestdocs
+  - python-sigstore
 update_on:
   - source: aur
     aur: python-kernels
