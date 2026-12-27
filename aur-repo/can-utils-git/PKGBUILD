@@ -3,7 +3,7 @@
 
 pkgbase=can-utils-git
 pkgname=can-utils-git
-pkgver=2025.01.r133.g27dde69
+pkgver=2026.12.r0.g29a478b
 pkgrel=1
 groups=()
 pkgdesc="Linux-CAN / SocketCAN user space applications"
