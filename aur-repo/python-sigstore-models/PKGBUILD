@@ -3,7 +3,7 @@
 _name=sigstore-models
 pkgname=python-$_name
 pkgver=0.0.8
-pkgrel=1
+pkgrel=2
 pkgdesc="Pydantic based models for Sigstore's protobuf specifications."
 arch=('any')
 url="https://github.com/astral-sh/$_name"
