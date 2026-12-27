@@ -6,7 +6,7 @@
 
 pkgname=python-speechrecognition
 pkgdesc='Speech recognition module for Python, supporting several engines and APIs'
-pkgver=3.18.0
+pkgver=3.19.0
 pkgrel=1
 url='https://github.com/Uberi/speech_recognition'
 arch=(any)
@@ -38,6 +38,7 @@ depends=(
   'python-typing_extensions'
 )
 optdepends=(
+  'python-pluggy: recognizer plugin API'
   'python-pyaudio: required for microphone input'
   'python-librosa: required for audio split'
   'python-pocketsphinx: CMU Sphinx backend (local)'
@@ -60,13 +61,14 @@ optdepends=(
   'python-cohere: Cohere API backend'
 )
 source=("${pkgname}-${pkgver}.tgz::${url}/archive/refs/tags/${pkgver}.tar.gz")
-b2sums=('f0f5cbafc1e306433ffde9142ec98a4d6fbea663fbfc859fd8f1c02fe124457c67a0643542dce1b671f1cf9c968ad6890b0c7cb9bba50126dda88417971fee4b')
+b2sums=('0f093865bc123f08da44f9b032f60d0a16ce84cefc4e5036b1adb8c6ddb647cf825e79fee6665f2a25f9be02d3942c76ec0ddbe7e435ba56c1e4d4a121f7df72')
 
 build() {
   cd "speech_recognition-${pkgver}"
 
   # Remove packaged FLAC binaries in favor of the Arch Linux package.
   rm -v speech_recognition/flac-* LICENSE-FLAC.txt
+  sed -i 's/, "LICENSE-FLAC.txt"//' pyproject.toml
 
   python -m build --wheel --no-isolation
 }
