@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=freerouting-zh-cn-git
-pkgver=2.6.0.r357.g79d9e32
+pkgver=2.6.0.r363.g617634f
 pkgrel=1
 _jrever=25
 _jdkver=25
