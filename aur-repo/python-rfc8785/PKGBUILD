@@ -3,7 +3,7 @@
 _pyname=rfc8785
 pkgname=python-rfc8785
 pkgver=0.1.4
-pkgrel=1
+pkgrel=2
 pkgdesc="Pure-Python implementation of RFC 8785 (JSON Canonicalization Scheme)"
 arch=('any')
 url="https://github.com/trailofbits/rfc8785.py"
