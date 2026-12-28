@@ -8,6 +8,6 @@ post_build_script: |
   update_aur_repo()
 update_on:
   - source: github
-    github: gnbdev/opengnb
+    github: opengnb/opengnb
     use_latest_release: true
     # prefix: ver
