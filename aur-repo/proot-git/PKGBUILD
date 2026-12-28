@@ -3,7 +3,7 @@
 
 pkgname=proot-git
 pkgver=5.5.0+r0+g25dc6a3
-pkgrel=0
+pkgrel=1
 pkgdesc='chroot, mount --bind, and binfmt_misc without privilege/setup'
 arch=($CARCH)
 url='http://proot.me'
