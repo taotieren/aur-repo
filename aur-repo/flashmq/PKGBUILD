@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=flashmq
-pkgver=1.27.4
+pkgver=1.27.5
 pkgrel=1
 pkgdesc="FlashMQ is a light-weight MQTT broker/server, designed to take good advantage of multi-CPU environments"
 arch=($CARCH)
@@ -27,7 +27,7 @@ backup=('etc/flashmq/flashmq.conf')
 options=('!strip' '!emptydirs')
 #install=${pkgname}.install
 source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
-sha256sums=('979111d04d8d3b869c6af3d4fa2af3fc9f147b528be6a29660c4c1c72cae04b0')
+sha256sums=('405c068f20de22912d90bd3ba7165c6277ac87791056c78f6b85b29750c65e2a')
 
 prepare() {
     git -C "${srcdir}/${pkgname}" clean -dfx
