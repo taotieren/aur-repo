@@ -3,7 +3,7 @@
 pkgname=python-apeye
 _name=${pkgname#python-}
 pkgver=1.5.0
-pkgrel=0
+pkgrel=1
 pkgdesc="Handy tools for working with URLs and APIs"
 provides=(${pkgname})
 conflicts=(${pkgname})
