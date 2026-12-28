@@ -4,7 +4,7 @@
 pkgname=python-json-repair
 _name=${pkgname#python-}
 pkgver=0.64.11
-pkgrel=1
+pkgrel=0
 pkgdesc="A package to repair broken json strings"
 provides=(${pkgname})
 conflicts=(${pkgname})
