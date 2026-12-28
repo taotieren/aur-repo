@@ -6,7 +6,7 @@ pkgrel=1
 pkgdesc='Show battery levels of wireless mice, keyboards and headsets in the system tray'
 arch=($CARCH)
 url='https://github.com/krisgfx9/Wireless-Device-Battery-Monitor'
-license=('LGPL-3.0-or-later')
+license=('GPL-3.0-or-later')
 provides=(
   ${pkgname}
 )
