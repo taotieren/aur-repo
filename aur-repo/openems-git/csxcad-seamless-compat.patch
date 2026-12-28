@@ -1,3 +1,5 @@
+diff --git a/FDTD/operator.cpp b/FDTD/operator.cpp
+index b84efb2..ee3eba2 100644
 --- a/FDTD/operator.cpp
 +++ b/FDTD/operator.cpp
 @@ -37,6 +37,25 @@
@@ -26,25 +28,23 @@
  #include "fparser.hh"
  #include "extensions/operator_ext_excitation.h"
  
-@@ -2525,10 +2544,10 @@
- 			continue;
- 		if (metal->GetType()==CSProperties::METAL)
- 		{
--			if (metal->GetSeamless(m_SeamlessMetal))
-+			if (openems_GetSeamless(metal, m_SeamlessMetal))
- 				seamless.push_back(metal);
- 		}
--		else if (metal->GetSeamless())
-+		else if (openems_GetSeamless(metal, false))
- 			cerr << "Operator::CalcPEC: Warning: seamless is not supported for the conducting sheet \"" << metal->GetName() << "\", it is meshed by its edges" << endl;
+@@ -2518,7 +2537,7 @@ bool Operator::CalcPEC()
+ 	{
+ 		// not the conducting sheets: they are metal as well, but have extensions of their own
+ 		CSPropMetal* metal = prop->ToMetal();
+-		if (metal && (metal->GetType()==CSProperties::METAL) && metal->GetSeamless(m_SeamlessMetal))
++		if (metal && (metal->GetType()==CSProperties::METAL) && openems_GetSeamless(metal, m_SeamlessMetal))
+ 			for (CSPrimitives* prim : metal->GetAllPrimitives())
+ 				seamless.push_back(prim);
  	}
- 	if (!seamless.empty() && (m_MeshType!=CARTESIAN))
+diff --git a/FDTD/surface_snap.cpp b/FDTD/surface_snap.cpp
+index eef58e1..dd88b2f 100644
 --- a/FDTD/surface_snap.cpp
 +++ b/FDTD/surface_snap.cpp
-@@ -32,6 +32,26 @@
- #include <iostream>
- #include <limits>
+@@ -34,6 +34,27 @@
+ #include <mutex>
  #include <unordered_map>
+ 
 +#include <type_traits>
 +#include <utility>
 +
@@ -65,15 +65,16 @@
 +  else
 +    return false;
 +}
- 
- using namespace ExactPredicates;
- 
-@@ -136,7 +156,7 @@
++
+ namespace
+ {
+ const unsigned int NO_PRIM = std::numeric_limits<unsigned int>::max() >> 1;      // comes after all others
+@@ -164,7 +185,7 @@ void SurfaceSnap::CollectPrimitives(const std::vector<CSPrimitives*>& prims)
  		{
  			V.clear();
  			T.clear();
--			if (p->GetTriangles(V, T, hmin/10))
-+			if (openems_GetTriangles(p, V, T, hmin/10))
- 			{
- 				AddCrossable(V, T);
- 				m_NumTriangles += T.size()/3;
+-			if (p->GetTriangles(V, T, m_Cell/10))
++			if (openems_GetTriangles(p, V, T, m_Cell/10))
+ 				AddCrossable((unsigned int)m_Prims.size(), V, T);
+ 			else
+ 				std::cerr << "SurfaceSnap: Warning: primitive " << p->GetID() << " (" << p->GetTypeName() << ") of \"" << P.prop->GetName()

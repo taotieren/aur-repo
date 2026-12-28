@@ -5,8 +5,8 @@
 
 _pkgname="openems"
 pkgbase="$_pkgname-git"
-pkgver=0.37.0.r114.g234dbb6
-pkgrel=1
+pkgver=0.37.0.r151.gbc0e530
+pkgrel=0
 pkgdesc="A free and open source EC-FDTD solver"
 url="https://github.com/thliebig/openEMS"
 license=('GPL-3.0-or-later')
@@ -56,15 +56,13 @@ fi
 
 _pkgsrc="$_pkgname"
 source=("$_pkgsrc"::"git+$url.git"
-  'csxcad-getboundboxdimension-compat.patch'
   'csxcad-seamless-compat.patch')
 sha256sums=('SKIP'
-            '07258bed6741be6192170457bf7ba07fd268315c366e82b2f3c9663faaeb29b9'
-            '33742fbdf89f40b53343126f595c9feb4c76c241a35e8ce7d2a1c34b39850ae0')
+            'ea8771e5fbcab891c41856aedc2e741e5b5e364f01fc0328912708b33de8f4ae')
 
 prepare() {
   cd "$_pkgsrc"
-  patch -p1 -i "$srcdir/csxcad-getboundboxdimension-compat.patch"
+  git clean -dfx
   patch -p1 -i "$srcdir/csxcad-seamless-compat.patch"
 }
 
