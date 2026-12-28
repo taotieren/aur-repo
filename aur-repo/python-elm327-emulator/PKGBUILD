@@ -2,8 +2,8 @@
 
 pkgname=python-elm327-emulator
 _name=${pkgname#python-}
-pkgver=4.0.0
-pkgrel=2
+pkgver=4.0.1
+pkgrel=1
 epoch=
 pkgdesc="ELM327 Emulator for testing software interfacing OBDII via ELM327 adapter."
 arch=('any')
@@ -33,7 +33,7 @@ optdepends=(
 options=('!strip' '!debug')
 source=("${_name}::git+${url}.git#tag=v$pkgver")
 noextract=()
-sha256sums=('3ca4ce404d9b6e013814f1df7fb113b7bb50b8cfa6b40edd3c082b1d6cf77c9f')
+sha256sums=('9773ae7657ffe1ed7eb0ec3fc67a891534c5631c0901d170d74b276dd9e670a5')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
