@@ -3,7 +3,7 @@
 _pkgauthor=tomasvotava
 pkgname=python-fastapi-sso
 _pkgname=${pkgname#python-}
-pkgver=0.23.0
+pkgver=0.23.1
 pkgrel=1
 pkgdesc="FastAPI plugin to enable SSO to most common providers"
 arch=('any')
@@ -27,7 +27,7 @@ makedepends=(
 conflicts=("${pkgname}")
 provides=("${pkgname}")
 source=("${pkgname}::git+${url}.git#tag=${pkgver}")
-sha256sums=('1779092de20159acb2a1ced86dafcdaa4a63aec775d0f31f415fe86281a7acf9')
+sha256sums=('a5030b5388e412279315ad12f917f1152aa7ed70ea81d9a4c5d305ee8759751e')
 
 prepare() {
     git -C "${srcdir}/${pkgname}" clean -dfx
