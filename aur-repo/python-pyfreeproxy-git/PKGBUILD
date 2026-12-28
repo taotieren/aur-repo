@@ -3,7 +3,7 @@
 pkgname=python-pyfreeproxy-git
 _name=${pkgname%-git}
 _name=${_name#python-}
-pkgver=r3329.e913502
+pkgver=r3330.48fd0a5
 pkgrel=1
 pkgdesc="Collecting free proxies from internet"
 provides=(${pkgname%-git})
