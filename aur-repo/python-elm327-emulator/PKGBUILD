@@ -15,7 +15,7 @@ conflicts=(${_name} ${pkgname})
 depends=(
     python
     python-daemon
-    python-lockfile
+    python-pyserial
     python-yaml
     # AUR
     python-obd
@@ -26,6 +26,9 @@ makedepends=(
     python-installer
     python-wheel
     python-setuptools
+)
+optdepends=(
+  'python-lockfile: Platform-independent file locking module'
 )
 options=('!strip' '!debug')
 source=("${_name}::git+${url}.git#tag=v$pkgver")
