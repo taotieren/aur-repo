@@ -2,7 +2,7 @@
 
 pkgname=python-csvw
 _name=${pkgname#python-}
-pkgver=4.2.0
+pkgver=5.0.0
 pkgrel=1
 epoch=
 pkgdesc="Python library to work with CSVW described tabular data"
@@ -37,7 +37,7 @@ optdepends=()
 options=('!strip' '!debug')
 source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 noextract=()
-sha256sums=('f0dcbbd0097e28416042453b1b63b8d8fee6b65d5db8e12ea76f96e441054878')
+sha256sums=('21a3579beca97d5cc67b9a4b05d0b3ed74dbbeea525e1ea58f33e1a3b7c26648')
 
 build() {
     cd "${srcdir}/${_name}-${pkgver}"
