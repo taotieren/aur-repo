@@ -64,6 +64,46 @@ opengnb 快速配置与密钥管理 / Quick Setup & Key Management
 EOF
 }
 
+_upgrade_info() {
+    cat << 'EOF'
+============================================================
+opengnb 升级提示 / Upgrade Notes
+============================================================
+
+[1] 重启运行中的实例 / Restart running instances
+  升级后仍在运行的 opengnb 需重启才能加载新版本：
+    systemctl list-units --type=service 'opengnb@*.service'
+    sudo systemctl restart opengnb@default.service
+  实例名按实际替换（仅允许 [a-zA-Z0-9_]，对应 /etc/opengnb/<instance>/；
+  opengnb@.service 中 DefaultInstance=default）。
+  Running instances must be restarted to load the new version; replace
+  default with your actual instance name ([a-zA-Z0-9_] only).
+
+[2] 配置与密钥 / Configuration and keys
+  /etc/opengnb/ 为用户配置与密钥目录，升级不会覆盖。
+  建议定期备份 /etc/opengnb/<instance>/security/<nodeid>.private（chmod 600）；
+  即使使用 passcode，gnb -c 仍必须存在 security/<nodeid>.private。
+  私钥不得提交到版本库或泄露 / Never commit or disclose the private key.
+
+[3] 启动失败排查 / Troubleshooting
+    journalctl -u opengnb@default.service -xe
+    gnb -c /etc/opengnb/default --set-tun=off
+  前者查看日志，后者在不启用 TUN 的情况下校验配置（实例名按实际替换）。
+  Check logs with journalctl, validate config without TUN with gnb.
+
+[4] 密钥导入/轮换与快速配置 / Key import, rotation & quick setup
+  需要完整步骤时请参考本 install 脚本 post_install 部分的说明
+  （如 /var/lib/pacman/local/opengnb-git-*/install），此处不再重复。
+  See the post_install section of this install script for full instructions.
+
+============================================================
+EOF
+}
+
 post_install() {
     _info
+}
+
+post_upgrade() {
+    _upgrade_info
 }

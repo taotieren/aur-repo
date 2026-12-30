@@ -28,7 +28,7 @@ source=(
     "${pkgname%-git}.install"
 )
 sha256sums=('SKIP'
-            '74d9b5baca82a3921dbc70edd218dd20dafa2ebbb37ee66cf18efb94d489825a')
+            'f6b68038d619ec96f224e7250fa5624be28a1d4285c2ba6305066bca5f45631e')
 
 pkgver() {
     cd "${srcdir}/${pkgname}"
