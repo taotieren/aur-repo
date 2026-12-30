@@ -2,7 +2,7 @@
 
 pkgname=opengnb-git
 pkgver=1.6.9
-pkgrel=1
+pkgrel=2
 pkgdesc="GNB is open source de-centralized VPN to achieve layer3 network via p2p with the ultimate capability of NAT Traversal."
 arch=($CARCH)
 url="https://github.com/opengnb/opengnb"
@@ -21,10 +21,14 @@ makedepends=(git
 )
 optdepends=()
 backup=()
-options=('!makeflags' '!debug')
-install=
-source=("${pkgname}::git+${url}.git")
-sha256sums=('SKIP')
+options=('!makeflags' '!debug' 'emptydirs')
+install=${pkgname%-git}.install
+source=(
+    "${pkgname}::git+${url}.git"
+    "${pkgname%-git}.install"
+)
+sha256sums=('SKIP'
+            '74d9b5baca82a3921dbc70edd218dd20dafa2ebbb37ee66cf18efb94d489825a')
 
 pkgver() {
     cd "${srcdir}/${pkgname}"
