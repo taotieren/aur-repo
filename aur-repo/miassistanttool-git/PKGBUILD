@@ -2,7 +2,7 @@
 
 pkgbase=miassistanttool-git
 pkgname=miassistanttool-git
-pkgver=1.6.3.r6.g9801b55
+pkgver=1.6.4.r0.g4376b44
 pkgrel=1
 pkgdesc="Cross-platform CLI for Xiaomi Mi Assistant mode: flash, wipe, reboot"
 arch=(any)
