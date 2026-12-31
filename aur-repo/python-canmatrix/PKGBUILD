@@ -2,7 +2,7 @@
 
 pkgname=python-canmatrix
 _name=${pkgname#python-}
-pkgver=1.3.4
+pkgver=1.4.0
 pkgrel=1
 epoch=
 pkgdesc="Canmatrix is a python package to read and write several CAN (Controller Area Network) database formats"
@@ -37,7 +37,7 @@ makedepends=(
 options=('!strip' '!debug')
 source=("${_name}::git+${url}.git#tag=${pkgver}")
 noextract=()
-sha256sums=('6c002467b380a03607322cf863468614b0dcb259a5c1980ff7fd1da65badeeae')
+sha256sums=('64f85c62482566ffe49e92f4d94cbef1a673808ea429220eb4304c8e0733f610')
 
 prepare() {
     git -C "${srcdir}/${_name}" clean -dfx
