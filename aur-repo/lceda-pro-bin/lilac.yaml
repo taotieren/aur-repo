@@ -2,7 +2,7 @@ maintainers:
   - github: taotieren
     email: admin@taotieren.com
 
-pre_build_script: aur_pre_build(maintainers=['taotieren', 'Misaka13514', 'lilac'])
+pre_build_script: aur_pre_build(maintainers=['taotieren', 'Misaka13514'])
 
 post_build_script: |
   aur_post_build
