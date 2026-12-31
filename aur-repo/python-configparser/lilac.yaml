@@ -1,7 +1,8 @@
 maintainers:
   - github: taotieren
     email: admin@taotieren.com
-pre_build_script: aur_pre_build(maintainers=['fryfrog', 'gustavo6046',  'rurkilafyi'])
+build_prefix: aur-repo-x86_64
+pre_build_script: aur_pre_build(maintainers=['fryfrog', 'gustavo6046', 'rurkilafyi'])
 post_build: aur_post_build
 update_on:
   - source: aur
