@@ -19,6 +19,7 @@ depends=(
 )
 makedepends=(
     'git' 
+    'python-uv'
     'python-build' 
     'python-installer' 
     'python-wheel' 
