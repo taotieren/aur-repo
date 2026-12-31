@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=poedit-git
-pkgver=3.10.r6.gdc7ee77f4
+pkgver=3.10.r7.g5dacfbd2b
 pkgrel=1
 epoch=
 pkgdesc="Translations editor for Mac, Windows and Unix"
