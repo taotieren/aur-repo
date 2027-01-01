@@ -2,7 +2,7 @@
 
 pkgbase=qdap-git
 pkgname=qdap-git
-pkgver=r62.d195806
+pkgver=r64.a2ba360
 pkgrel=1
 groups=()
 pkgdesc="cmsis-dap upper by a Qt"
