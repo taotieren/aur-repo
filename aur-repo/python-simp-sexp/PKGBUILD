@@ -2,7 +2,7 @@
 
 pkgname=python-simp-sexp
 _name=${pkgname#python-}
-pkgver=0.3.3
+pkgver=0.3.4
 pkgrel=1
 epoch=
 pkgdesc="A simple S-expression parser"
@@ -27,7 +27,7 @@ optdepends=()
 options=('!strip' '!debug')
 source=("${_name}-${pkgver}.tar.gz::https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 noextract=()
-sha256sums=('2dc990581d9b78b0bac021085d47acf9bd30549edb14de3f22e039eca8d22ac1')
+sha256sums=('e9eff4f239644de6a0f6034811788e49f1643319644b18ff1858639d50a71be8')
 
 build() {
     cd "${srcdir}/${_name}-${pkgver}"
