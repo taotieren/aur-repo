@@ -3,7 +3,7 @@
 pkgname=python-pyimagedl-git
 _name=${pkgname%-git}
 _name=${_name#python-}
-pkgver=r26.ca3d84a
+pkgver=r27.4c39263
 pkgrel=1
 pkgdesc="Search and download images from specific websites"
 provides=(${pkgname%-git})
