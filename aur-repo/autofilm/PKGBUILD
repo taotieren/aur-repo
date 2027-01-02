@@ -1,7 +1,7 @@
 # Maintainer: taotieren <admin@taotieren.com>
 
 pkgname=autofilm
-_tagname=4.0.1
+_tagname=4.1.0
 pkgver="${_tagname//-/+}"
 pkgrel=1
 pkgdesc="A small project to provide Strm direct-link playback for Emby and Jellyfin servers, recommended for use with MediaWarp."
@@ -31,7 +31,7 @@ source=(
     "${pkgname}::git+${url}.git#tag=v${pkgver}"
     "${pkgname}.service"
 )
-sha256sums=('cd2aaf310fdb8b2c6e83fb207d8cd1da5afb0ace369a5a2ab2ed61eadc89ec22'
+sha256sums=('9993a61647a1ce603f6b609861285caf9c150b724ddb44a49de9dbe408d1e3f3'
             'c11956132e0b6d715eaeb24e732a0634779ef24b5ed409de21afdbc05df9e508')
 
 prepare() {
